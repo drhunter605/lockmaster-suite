@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ji-lockmaster-v4';
+const CACHE_NAME = 'ji-lockmaster-v5';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +8,8 @@ const CORE_ASSETS = [
   '/games/whack.js',
   '/games/invaders.js',
   '/games/packer.js',
+  '/games/retiring.js',
+  '/games/nightshift.js',
   '/assets/icon-192.png',
   '/assets/icon-512.png',
   '/assets/lockmaster_bg.webp',

@@ -1,11 +1,12 @@
 // Vercel Serverless Function: /api/leaderboard
-// Shared global leaderboard for all 10 JI LOCKMASTER Suite pages.
+// Shared global leaderboard for all 12 JI LOCKMASTER Suite pages.
 // Automatically uses Upstash Redis / Vercel KV when env vars are connected in Vercel,
 // and falls back gracefully if no database is attached yet.
 
 const VALID_GAMES = new Set([
   'lockmaster', 'drip-pan', 'boxing', 'cart', 'meeting',
-  'diver', 'frogger', 'whack', 'invaders', 'packer'
+  'diver', 'frogger', 'whack', 'invaders', 'packer',
+  'retiring', 'nightshift'
 ]);
 const MAX_ENTRIES_PER_GAME = 50;
 
