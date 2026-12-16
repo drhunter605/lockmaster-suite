@@ -1929,13 +1929,139 @@
       .packer-side { min-width: 78px; padding: 6px; font-size: 10px; }
       .packer-side .packer-keys-help { display: none; }
     }
+    .home-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #f59e0b;
+      background: linear-gradient(180deg, #b45309, #78350f);
+      color: #fef3c7;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .home-btn:active { transform: scale(0.96); }
+    .brand-block { cursor: pointer; }
+    .home-hub {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      overflow-y: auto;
+    }
+    .home-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #1b2838, #0f172a);
+      border: 1px solid #334155;
+      border-left: 4px solid #f59e0b;
+      border-radius: 12px;
+    }
+    .home-hero h2 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: #fcd34d;
+      letter-spacing: 0.04em;
+    }
+    .home-hero p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .home-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: linear-gradient(180deg, #1b2432, #101722);
+      color: #f8fafc;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .home-card:hover {
+      border-color: #f59e0b;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transform: translateY(-1px);
+    }
+    .home-card:active { transform: scale(0.97); }
+    .home-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .home-card-icon { font-size: 28px; line-height: 1; }
+    .home-card-tag {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      white-space: nowrap;
+    }
+    .home-card-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+    .home-card-desc {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.35;
+      flex: 1 1 auto;
+    }
+    .home-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(51, 65, 85, 0.65);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+    @media (max-width: 780px) {
+      .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .home-hub { padding: 8px; gap: 8px; }
+      .home-card { padding: 10px; }
+      .home-card-icon { font-size: 24px; }
+      .home-card-title { font-size: 11.5px; }
+      .home-card-desc { font-size: 10px; }
+    }
   </style>
 </head>
 <body>
   <div id="app-shell">
     <!-- TOP HEADER & MULTI-PAGE NAV -->
     <header class="top-bar">
-      <div class="brand-block">
+      <div class="brand-block" id="brand-home-link" title="Return to Station Arcade Home">
         <div class="ji-badge" aria-label="JI Logo">JI</div>
         <div class="brand-title">
           <span class="title-main">JI LOCKMASTER</span>
@@ -1944,7 +2070,8 @@
       </div>
       <div class="hazard-divider" aria-hidden="true"></div>
       <nav class="main-nav" role="tablist" aria-label="Suite Pages">
-        <a href="#lockmaster" class="nav-tab active" data-page="lockmaster" role="tab">[1. LOCKMASTER]</a>
+        <a href="#home" class="nav-tab active" data-page="home" role="tab">[🏠 HOME]</a>
+        <a href="#lockmaster" class="nav-tab" data-page="lockmaster" role="tab">[1. LOCKMASTER]</a>
         <a href="#drip-pan" class="nav-tab" data-page="drip-pan" role="tab">
           [2. DRIP PAN (<span id="nav-drip-pct">0%</span><span id="nav-drip-warn" class="hidden"> ⚠️</span>)]
         </a>
@@ -1959,6 +2086,7 @@
         <a href="#retiring" class="nav-tab" data-page="retiring" role="tab">[11. RETIRING]</a>
         <a href="#nightshift" class="nav-tab" data-page="nightshift" role="tab">[12. NIGHT SHIFT]</a>
       </nav>
+      <a href="#home" id="btn-top-home" class="home-btn" title="All Games Home Screen">🏠 HOME</a>
       <button id="btn-open-suite-lb" class="ranks-btn" title="Suite Leaderboard">🏆 RANKS</button>
       <button id="mute-btn" class="mute-btn" title="Toggle Audio">🔊</button>
     </header>
@@ -2044,8 +2172,109 @@
     </div>
 
     <main class="viewport">
+      <!-- ==================== HOME SCREEN: ALL 12 GAMES HUB ==================== -->
+      <section id="page-home" class="page-panel active" data-page="home" aria-label="JI Lockmaster Arcade Home">
+        <div class="home-hub">
+          <div class="home-hero">
+            <div>
+              <h2>⚓ STATION ARCADE HUB — PICK YOUR SHIFT</h2>
+              <p>12 mobile-ready Inland Navigation &amp; Morale games · Shared Cloud Leaderboards · Tap <strong>🏠 HOME</strong> anytime to return here.</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btn-home-mvp" class="btn-industrial btn-gold btn-sm" type="button">👑 OVERALL MVP RANKS</button>
+            </div>
+          </div>
+
+          <div class="home-grid" id="home-game-grid">
+            <a href="#diver" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🤿</span><span class="home-card-tag">FLAPPY · DIVE TEAM</span></div>
+              <div class="home-card-title">6. FLAPPY DIVER</div>
+              <div class="home-card-desc">Zero-vis miter-gate dive run! Dodge pilings &amp; flathead catfish, grab lost tools.</div>
+              <div class="home-card-foot"><span data-home-best="diver">BEST: 0</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#packer" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🚢</span><span class="home-card-tag">TETRIS · BARGES</span></div>
+              <div class="home-card-title">10. LOCKAGE PACKER</div>
+              <div class="home-card-desc">Pack Coal, Stone, Empty, Equipment, Covertop barges &amp; boats into the 110×600 ft chamber.</div>
+              <div class="home-card-foot"><span data-home-best="packer">BEST: 0</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#invaders" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🚤</span><span class="home-card-tag">INVADERS · BOSS</span></div>
+              <div class="home-card-title">9. REC BOAT INVADERS</div>
+              <div class="home-card-desc">Blast Saturday Cruisers, Party Pontoons, Jet Skis &amp; the 65-ft Mega-Yacht boss!</div>
+              <div class="home-card-foot"><span data-home-best="invaders">BEST: 0</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#nightshift" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🌙</span><span class="home-card-tag">RED LIGHT · NAP</span></div>
+              <div class="home-card-title">12. NIGHT-SHIFT GAUGES</div>
+              <div class="home-card-desc">Hold to nap for Deep REM 5× multipliers. Release before VHF or Boss headlights bust you!</div>
+              <div class="home-card-foot"><span data-home-best="nightshift">BEST: 0</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#retiring" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🧓</span><span class="home-card-tag">IDLE · PRESTIGE</span></div>
+              <div class="home-card-title">11. RETIRING IN 6 MOS</div>
+              <div class="home-card-desc">Lean on the shovel, hoard Sick Leave, dodge IT training &amp; sign infinite 6-month extensions.</div>
+              <div class="home-card-foot"><span data-home-best="retiring">HOURS: 0</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#whack" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🔧</span><span class="home-card-tag">ENDLESS · WHACK</span></div>
+              <div class="home-card-title">8. WHACK-A-WORK-ORDER</div>
+              <div class="home-card-desc">Endless shift! Smack hydraulic leaks &amp; FEMS tickets without bonking Safety or Coffee.</div>
+              <div class="home-card-foot"><span data-home-best="whack">BEST: 0</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#frogger" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🚧</span><span class="home-card-tag">FROGGER · WALL</span></div>
+              <div class="home-card-title">7. CROSS THE LOCK WALL</div>
+              <div class="home-card-desc">Dodge speeding golf carts &amp; oil drums, ride coal barges to reach the Breakroom!</div>
+              <div class="home-card-foot"><span data-home-best="frogger">BEST: 0</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#cart-sim" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🏎️</span><span class="home-card-tag">DRIVING · 3 KARTS</span></div>
+              <div class="home-card-title">4. CART SIMULATOR</div>
+              <div class="home-card-desc">Drift 3 lock carts down the icy wall with thumbstick cockpit &amp; 4-tire blowouts.</div>
+              <div class="home-card-foot"><span>LOCK WALL RACER</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#boxing" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🥊</span><span class="home-card-tag">PUNCH-OUT!!</span></div>
+              <div class="home-card-title">3. DEFEAT LOCK OPERATOR</div>
+              <div class="home-card-desc">Retro NES boxing match with hit-stop, starbursts &amp; touch arcade controls.</div>
+              <div class="home-card-foot"><span>RING READY</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#meeting" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">☎️</span><span class="home-card-tag">DODGE · STREAK</span></div>
+              <div class="home-card-title">5. MEETING SIMULATOR</div>
+              <div class="home-card-desc">Dodge Outlook invites &amp; fake bad signal on the corded VoIP landline.</div>
+              <div class="home-card-foot"><span>AVOID MEETINGS</span><span>PLAY ▶</span></div>
+            </a>
+
+            <a href="#drip-pan" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">🛢️</span><span class="home-card-tag">LIVE HAZARD</span></div>
+              <div class="home-card-title">2. DRIP PAN TAMAGOTCHI</div>
+              <div class="home-card-desc">Background oil hazard ticking live! Deploy Pig Mats before Station Sanity hits 0%.</div>
+              <div class="home-card-foot"><span id="home-drip-status">OIL: 0%</span><span>CHECK ▶</span></div>
+            </a>
+
+            <a href="#lockmaster" class="home-card">
+              <div class="home-card-top"><span class="home-card-icon">👷</span><span class="home-card-tag">24 VOICE CLIPS</span></div>
+              <div class="home-card-title">1. THE LOCKMASTER</div>
+              <div class="home-card-desc">24 deadpan studio-voiced brush-offs ("Ask Pete") &amp; random phone walk-aways.</div>
+              <div class="home-card-foot"><span>ASK PETE</span><span>OPEN ▶</span></div>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== PAGE 1: THE LOCKMASTER ==================== -->
-      <section id="page-lockmaster" class="page-panel active" data-page="lockmaster">
+      <section id="page-lockmaster" class="page-panel" data-page="lockmaster">
         <div class="panel-header">
           <div class="hazard-strip"></div>
           <h2 class="panel-title">PAGE 1: THE LOCKMASTER</h2>
@@ -3311,7 +3540,7 @@
           invaders: 'invaders', packer: 'packer',
           retiring: 'retiring', nightshift: 'nightshift'
         };
-        openModal(map[curHash] || 'cart');
+        openModal(map[curHash] || 'overall');
       });
       if (btnClose) btnClose.addEventListener('click', () => modal.classList.add('hidden'));
       if (modal) modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
@@ -5880,23 +6109,57 @@
        ========================================================================== */
     (function () {
       const PAGES = [
-        'lockmaster', 'drip-pan', 'boxing', 'cart-sim', 'meeting',
+        'home', 'lockmaster', 'drip-pan', 'boxing', 'cart-sim', 'meeting',
         'diver', 'frogger', 'whack', 'invaders', 'packer',
         'retiring', 'nightshift'
       ];
       const tabs = document.querySelectorAll('.nav-tab');
       const panels = document.querySelectorAll('.page-panel');
       const muteBtn = document.getElementById('mute-btn');
+      const brandHomeLink = document.getElementById('brand-home-link');
+      const btnHomeMvp = document.getElementById('btn-home-mvp');
+
+      function refreshHomeBadges() {
+        const keys = {
+          diver: 'ji_lockmaster_best_diver',
+          frogger: 'ji_lockmaster_best_frogger',
+          whack: 'ji_lockmaster_best_whack',
+          invaders: 'ji_lockmaster_best_invaders',
+          packer: 'ji_lockmaster_best_packer',
+          nightshift: 'ji_lockmaster_best_nightshift'
+        };
+        Object.keys(keys).forEach(g => {
+          const el = document.querySelector(`[data-home-best="${g}"]`);
+          if (el) {
+            const val = Number(localStorage.getItem(keys[g]) || 0);
+            el.textContent = `BEST: ${val.toLocaleString()}`;
+          }
+        });
+        const retEl = document.querySelector('[data-home-best="retiring"]');
+        if (retEl) {
+          try {
+            const raw = JSON.parse(localStorage.getItem('ji_lockmaster_retiring_v1') || '{}');
+            retEl.textContent = `HOURS: ${Math.floor(raw.totalHours || 0).toLocaleString()}`;
+          } catch (_) {}
+        }
+        const homeDrip = document.getElementById('home-drip-status');
+        const navDrip = document.getElementById('nav-drip-pct');
+        if (homeDrip && navDrip) homeDrip.textContent = `OIL: ${navDrip.textContent}`;
+      }
+
+      if (brandHomeLink) brandHomeLink.addEventListener('click', () => { location.hash = '#home'; });
+      if (btnHomeMvp) btnHomeMvp.addEventListener('click', () => SuiteLeaderboard.openModal('overall'));
 
       function currentHashPage() {
         const h = (window.location.hash || '').replace(/^#/, '').trim();
-        return PAGES.includes(h) ? h : 'lockmaster';
+        return PAGES.includes(h) ? h : 'home';
       }
 
       function go(page) {
-        if (!PAGES.includes(page)) page = 'lockmaster';
+        if (!PAGES.includes(page)) page = 'home';
         tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-page') === page));
         panels.forEach(p => p.classList.toggle('active', p.getAttribute('data-page') === page));
+        if (page === 'home') refreshHomeBadges();
         LockmasterPage.setActive(page === 'lockmaster');
         DripPanPage.setActive(page === 'drip-pan');
         BoxingPage.setActive(page === 'boxing');
@@ -5924,7 +6187,7 @@
         muteBtn.textContent = next ? '🔇' : '🔊';
       });
 
-      if (!window.location.hash) history.replaceState(null, '', '#lockmaster');
+      if (!window.location.hash) history.replaceState(null, '', '#home');
       go(currentHashPage());
 
       /* ==================== PWA SERVICE WORKER & INSTALL PROMPT ==================== */
