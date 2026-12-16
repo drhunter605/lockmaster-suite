@@ -1533,8 +1533,18 @@
     /* ==================== MOBILE-FIRST (360px - 860px) ==================== */
     @media (max-width: 860px) {
       .hazard-divider { display: none; }
-      .main-nav { width: 100%; justify-content: space-between; margin-left: 0; }
-      .nav-tab { flex: 1; text-align: center; padding: 6px 4px; font-size: 10.5px; }
+      .main-nav {
+        width: 100%;
+        margin-left: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .main-nav::-webkit-scrollbar { display: none; }
+      .nav-tab { flex: 0 0 auto; white-space: nowrap; text-align: center; padding: 6px 9px; font-size: 11px; }
       .panel-title { font-size: 12px; padding: 2px 8px; }
       .drip-stage-wrap { flex-direction: column; min-height: auto; }
       .drip-hud-left, .drip-hud-right { position: static; width: 100%; max-width: 840px; }
@@ -1563,6 +1573,280 @@
       .overlay-card p { font-size: 11.5px; margin-bottom: 7px; }
       .controls-hint { font-size: 10px; margin-bottom: 8px; padding: 5px; }
     }
+
+    /* ==================== ARCADE SUITE PAGES (PAGES 6–10) ==================== */
+    .arcade-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .arcade-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #1b2430, #121821);
+      border: 1px solid #334155;
+      border-radius: 10px;
+    }
+    .arcade-hud-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .arcade-hud-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .arcade-ticker {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-left: 3px solid #f59e0b;
+      border-radius: 7px;
+      padding: 6px 10px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+    }
+    .arcade-stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 320px;
+      background: #090e14;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
+      touch-action: none;
+      user-select: none;
+    }
+    .arcade-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+    .arcade-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #121821;
+      border: 1px solid #2b3647;
+      border-radius: 10px;
+      user-select: none;
+    }
+    .arcade-pad-btn {
+      min-width: 56px;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid #475569;
+      background: linear-gradient(180deg, #273447, #161f2c);
+      color: #f8fafc;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #0b1017;
+    }
+    .arcade-pad-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0b1017;
+      background: #334155;
+    }
+    .arcade-pad-btn.fire {
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      border-color: #fcd34d;
+      color: #0b1017;
+      min-width: 118px;
+    }
+    .arcade-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      justify-content: center;
+    }
+    .whack-stage {
+      padding: 14px;
+      flex-direction: column;
+      gap: 10px;
+      background: radial-gradient(circle at 50% 20%, #1c2735, #0b1118 78%);
+    }
+    .whack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(84px, 148px));
+      gap: 12px;
+      width: 100%;
+      max-width: 480px;
+      justify-content: center;
+    }
+    .whack-hole {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 2px solid #334155;
+      background: radial-gradient(circle at 50% 70%, #05080d, #16202c);
+      box-shadow: inset 0 8px 16px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+    .whack-hole:active { transform: scale(0.95); }
+    .whack-hole.active-good { border-color: #f59e0b; box-shadow: 0 0 14px rgba(245, 158, 11, 0.35), inset 0 8px 16px rgba(0,0,0,0.6); }
+    .whack-hole.active-gold { border-color: #4ade80; box-shadow: 0 0 18px rgba(74, 222, 128, 0.5), inset 0 8px 16px rgba(0,0,0,0.6); }
+    .whack-hole.active-bad { border-color: #ef4444; box-shadow: 0 0 16px rgba(239, 68, 68, 0.45), inset 0 8px 16px rgba(0,0,0,0.6); }
+    .whack-hole.hit-flash { animation: whackFlash 0.22s ease; }
+    @keyframes whackFlash {
+      0% { transform: scale(0.9); filter: brightness(1.8); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .whack-sprite {
+      font-size: 40px;
+      line-height: 1;
+      transform: translateY(12px) scale(0.75);
+      opacity: 0;
+      transition: transform 0.11s ease, opacity 0.11s ease;
+      pointer-events: none;
+    }
+    .whack-hole.popped .whack-sprite {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .whack-label {
+      margin-top: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #e2e8f0;
+      text-align: center;
+      padding: 0 4px;
+      opacity: 0;
+      transition: opacity 0.11s ease;
+      pointer-events: none;
+    }
+    .whack-hole.popped .whack-label { opacity: 1; }
+    .whack-key-hint {
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #475569;
+      pointer-events: none;
+    }
+    .whack-pop-score {
+      position: absolute;
+      top: 10px;
+      right: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      pointer-events: none;
+      animation: popUpFade 0.55s ease forwards;
+    }
+    @keyframes popUpFade {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+    .packer-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      height: 100%;
+      padding: 8px;
+    }
+    .packer-side {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 112px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+    }
+    .packer-next-label {
+      font-weight: 900;
+      color: #94a3b8;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+    #packer-next-canvas {
+      display: block;
+      margin: 0 auto;
+      background: #090e14;
+      border: 1px solid #334155;
+      border-radius: 6px;
+    }
+    @media (max-width: 680px) {
+      .main-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .main-nav::-webkit-scrollbar { display: none; }
+      .nav-tab { flex: 0 0 auto; white-space: nowrap; padding: 6px 9px; font-size: 11px; }
+      .arcade-shell { gap: 6px; }
+      .arcade-hud { padding: 6px 8px; gap: 6px; }
+      .arcade-hud-left { gap: 8px; }
+      .arcade-ticker { font-size: 11px; padding: 5px 8px; min-height: 26px; }
+      .arcade-stage-wrap { min-height: 240px; max-height: 52vh; }
+      .arcade-controls { padding: 6px; gap: 6px; -webkit-touch-callout: none; }
+      .arcade-pad-btn {
+        flex: 1 1 0;
+        min-width: 48px;
+        min-height: 52px;
+        padding: 8px 6px;
+        font-size: 15px;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+      }
+      .arcade-pad-btn.fire { flex: 1.5 1 0; min-width: 96px; }
+      .arcade-dpad {
+        grid-template-columns: repeat(3, minmax(64px, 84px));
+        grid-template-rows: repeat(2, 50px);
+        gap: 6px;
+      }
+      .whack-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 340px; }
+      .whack-sprite { font-size: 34px; }
+      .whack-key-hint { display: none; }
+      .packer-layout { gap: 6px; padding: 4px; max-height: 100%; }
+      #packer-canvas { max-height: 48vh; width: auto; height: auto; }
+      .packer-side { min-width: 78px; padding: 6px; font-size: 10px; }
+      .packer-side .packer-keys-help { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1585,6 +1869,11 @@
         <a href="#boxing" class="nav-tab" data-page="boxing" role="tab">[3. BOXING]</a>
         <a href="#cart-sim" class="nav-tab" data-page="cart-sim" role="tab">[4. CART SIM]</a>
         <a href="#meeting" class="nav-tab" data-page="meeting" role="tab">[5. MEETING]</a>
+        <a href="#diver" class="nav-tab" data-page="diver" role="tab">[6. DIVER]</a>
+        <a href="#frogger" class="nav-tab" data-page="frogger" role="tab">[7. LOCK WALL]</a>
+        <a href="#whack" class="nav-tab" data-page="whack" role="tab">[8. WORK ORDER]</a>
+        <a href="#invaders" class="nav-tab" data-page="invaders" role="tab">[9. REC BOATS]</a>
+        <a href="#packer" class="nav-tab" data-page="packer" role="tab">[10. PACKER]</a>
       </nav>
       <button id="btn-open-suite-lb" class="ranks-btn" title="Suite Leaderboard">🏆 RANKS</button>
       <button id="mute-btn" class="mute-btn" title="Toggle Audio">🔊</button>
@@ -1609,6 +1898,11 @@
           <button class="suite-lb-tab" data-suite-lb="drip-pan" type="button">2. DRIP PAN</button>
           <button class="suite-lb-tab" data-suite-lb="meeting" type="button">5. MEETING</button>
           <button class="suite-lb-tab" data-suite-lb="lockmaster" type="button">1. LOCKMASTER</button>
+          <button class="suite-lb-tab" data-suite-lb="diver" type="button">6. DIVER</button>
+          <button class="suite-lb-tab" data-suite-lb="frogger" type="button">7. LOCK WALL</button>
+          <button class="suite-lb-tab" data-suite-lb="whack" type="button">8. WORK ORDER</button>
+          <button class="suite-lb-tab" data-suite-lb="invaders" type="button">9. REC BOATS</button>
+          <button class="suite-lb-tab" data-suite-lb="packer" type="button">10. PACKER</button>
         </div>
         <div class="suite-lb-body">
           <div class="suite-lb-profile">
@@ -2026,6 +2320,163 @@
           </div>
         </div>
       </section>
+
+      <!-- ==================== PAGE 6: FLAPPY DIVER (DIVE TEAM) ==================== -->
+      <section class="page-panel" data-page="diver" aria-label="Flappy Diver — USACE Dive Team">
+        <div class="arcade-shell">
+          <div class="arcade-hud">
+            <div class="arcade-hud-left">
+              <div class="hud-readout"><span class="hud-lbl">GATES:</span> <span id="diver-score" class="hud-val gold">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">BEST:</span> <span id="diver-best" class="hud-val">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">DEPTH:</span> <span id="diver-depth" class="hud-val mono">24 FT</span></div>
+            </div>
+            <div class="arcade-hud-right">
+              <button id="btn-diver-start" class="btn-industrial btn-gold btn-sm" type="button">🤿 DIVE IN</button>
+              <button id="btn-diver-log" class="btn-industrial btn-dark btn-sm" type="button">🏆 LOG SCORE</button>
+            </div>
+          </div>
+          <div id="diver-ticker" class="arcade-ticker">🤿 DIVE TENDER: "Visibility is 2 inches. Tap / Space to kick past the miter-gate sills!"</div>
+          <div class="arcade-stage-wrap">
+            <canvas id="diver-canvas" class="arcade-canvas" width="760" height="440"></canvas>
+          </div>
+          <div class="arcade-controls">
+            <button id="btn-diver-kick" class="arcade-pad-btn fire" type="button">🫧 KICK / SWIM UP (SPACE)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 7: CROSS THE LOCK WALL (FROGGER) ==================== -->
+      <section class="page-panel" data-page="frogger" aria-label="Cross the Lock Wall — Frogger Parody">
+        <div class="arcade-shell">
+          <div class="arcade-hud">
+            <div class="arcade-hud-left">
+              <div class="hud-readout"><span class="hud-lbl">SCORE:</span> <span id="frogger-score" class="hud-val gold">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">BEST:</span> <span id="frogger-best" class="hud-val">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">LIVES:</span> <span id="frogger-lives" class="hud-val">3</span></div>
+              <div class="hud-readout"><span class="hud-lbl">SHIFT:</span> <span id="frogger-level" class="hud-val">1</span></div>
+            </div>
+            <div class="arcade-hud-right">
+              <button id="btn-frogger-start" class="btn-industrial btn-gold btn-sm" type="button">🥪 START SHIFT</button>
+              <button id="btn-frogger-log" class="btn-industrial btn-dark btn-sm" type="button">🏆 LOG SCORE</button>
+            </div>
+          </div>
+          <div id="frogger-ticker" class="arcade-ticker">🚧 Dodge golf carts &amp; oil drums, ride the barges, and reach the Breakroom Microwaves!</div>
+          <div class="arcade-stage-wrap">
+            <canvas id="frogger-canvas" class="arcade-canvas" width="624" height="528"></canvas>
+          </div>
+          <div class="arcade-controls">
+            <div class="arcade-dpad">
+              <div></div>
+              <button class="arcade-pad-btn" data-frogger-dir="up" type="button">▲</button>
+              <div></div>
+              <button class="arcade-pad-btn" data-frogger-dir="left" type="button">◀</button>
+              <button class="arcade-pad-btn" data-frogger-dir="down" type="button">▼</button>
+              <button class="arcade-pad-btn" data-frogger-dir="right" type="button">▶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 8: WHACK-A-WORK-ORDER (WHACK-A-MOLE) ==================== -->
+      <section class="page-panel" data-page="whack" aria-label="Whack-a-Work-Order — Maintenance Whack-a-Mole">
+        <div class="arcade-shell">
+          <div class="arcade-hud">
+            <div class="arcade-hud-left">
+              <div class="hud-readout"><span class="hud-lbl">SCORE:</span> <span id="whack-score" class="hud-val gold">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">BEST:</span> <span id="whack-best" class="hud-val">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">COMBO:</span> <span id="whack-combo" class="hud-val" style="color:#4ade80;">1x</span></div>
+              <div class="hud-readout"><span class="hud-lbl">TIME:</span> <span id="whack-time" class="hud-val mono">45s</span></div>
+            </div>
+            <div class="arcade-hud-right">
+              <button id="btn-whack-start" class="btn-industrial btn-gold btn-sm" type="button">🔧 START SHIFT</button>
+              <button id="btn-whack-log" class="btn-industrial btn-dark btn-sm" type="button">🏆 LOG SCORE</button>
+            </div>
+          </div>
+          <div id="whack-ticker" class="arcade-ticker">🔧 Smack Leaks, Tripped Breakers &amp; FEMS Tickets — DON'T hit the Safety Inspector or Lockmaster's Coffee!</div>
+          <div class="arcade-stage-wrap whack-stage">
+            <div id="whack-grid" class="whack-grid" role="grid" aria-label="Maintenance Bay Grid">
+              <button class="whack-hole" data-whack-idx="0" type="button"><span class="whack-key-hint">1</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="1" type="button"><span class="whack-key-hint">2</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="2" type="button"><span class="whack-key-hint">3</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="3" type="button"><span class="whack-key-hint">4</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="4" type="button"><span class="whack-key-hint">5</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="5" type="button"><span class="whack-key-hint">6</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="6" type="button"><span class="whack-key-hint">7</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="7" type="button"><span class="whack-key-hint">8</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+              <button class="whack-hole" data-whack-idx="8" type="button"><span class="whack-key-hint">9</span><span class="whack-sprite"></span><span class="whack-label"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 9: REC BOAT INVADERS (SPACE INVADERS) ==================== -->
+      <section class="page-panel" data-page="invaders" aria-label="Rec Boat Invaders — Space Invaders Parody">
+        <div class="arcade-shell">
+          <div class="arcade-hud">
+            <div class="arcade-hud-left">
+              <div class="hud-readout"><span class="hud-lbl">SCORE:</span> <span id="invaders-score" class="hud-val gold">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">BEST:</span> <span id="invaders-best" class="hud-val">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">SATURDAY:</span> <span id="invaders-wave" class="hud-val">1</span></div>
+              <div class="hud-readout"><span class="hud-lbl">PATIENCE:</span> <span id="invaders-lives" class="hud-val">3</span></div>
+            </div>
+            <div class="arcade-hud-right">
+              <button id="btn-invaders-start" class="btn-industrial btn-gold btn-sm" type="button">🚤 HOLD THE WALL</button>
+              <button id="btn-invaders-log" class="btn-industrial btn-dark btn-sm" type="button">🏆 LOG SCORE</button>
+            </div>
+          </div>
+          <div id="invaders-ticker" class="arcade-ticker">🚤 SATURDAY REC BOAT INVASION! Blast Yachts, Party Pontoons &amp; Jet Skis with "HOLD BEHIND THE RED LINE!"</div>
+          <div class="arcade-stage-wrap">
+            <canvas id="invaders-canvas" class="arcade-canvas" width="720" height="460"></canvas>
+          </div>
+          <div class="arcade-controls">
+            <button id="btn-inv-left" class="arcade-pad-btn" type="button">◀ LEFT</button>
+            <button id="btn-inv-fire" class="arcade-pad-btn fire" type="button">📢 NO WAKE!</button>
+            <button id="btn-inv-right" class="arcade-pad-btn" type="button">RIGHT ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 10: LOCKAGE PACKER (TETRIS) ==================== -->
+      <section class="page-panel" data-page="packer" aria-label="Lockage Packer — Tetris Parody">
+        <div class="arcade-shell">
+          <div class="arcade-hud">
+            <div class="arcade-hud-left">
+              <div class="hud-readout"><span class="hud-lbl">SCORE:</span> <span id="packer-score" class="hud-val gold">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">BEST:</span> <span id="packer-best" class="hud-val">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">LOCKAGES:</span> <span id="packer-lines" class="hud-val">0</span></div>
+              <div class="hud-readout"><span class="hud-lbl">LVL:</span> <span id="packer-level" class="hud-val">1</span></div>
+            </div>
+            <div class="arcade-hud-right">
+              <button id="btn-packer-start" class="btn-industrial btn-gold btn-sm" type="button">🚢 OPEN GATES</button>
+              <button id="btn-packer-log" class="btn-industrial btn-dark btn-sm" type="button">🏆 LOG SCORE</button>
+            </div>
+          </div>
+          <div id="packer-ticker" class="arcade-ticker">🚢 Pack barges &amp; pleasure craft into the 110×600 ft chamber. Fill full rows to LOCK 'EM THROUGH!</div>
+          <div class="arcade-stage-wrap">
+            <div class="packer-layout">
+              <canvas id="packer-canvas" class="arcade-canvas" width="260" height="520"></canvas>
+              <div class="packer-side">
+                <div class="packer-next-label">NEXT VESSEL</div>
+                <canvas id="packer-next-canvas" width="96" height="96"></canvas>
+                <div id="packer-vessel-name" style="text-align:center;color:#fcd34d;font-weight:900;font-size:10px;">4-BARGE STRING</div>
+                <div class="packer-keys-help" style="color:#94a3b8;font-size:10px;line-height:1.45;margin-top:4px;">
+                  <strong>◀ ▶</strong> Steer<br />
+                  <strong>▲ / Z</strong> Rotate<br />
+                  <strong>▼</strong> Soft Drop<br />
+                  <strong>SPACE</strong> Lock Drop
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="arcade-controls">
+            <button class="arcade-pad-btn" data-packer-act="left" type="button">◀</button>
+            <button class="arcade-pad-btn" data-packer-act="down" type="button">▼</button>
+            <button class="arcade-pad-btn" data-packer-act="right" type="button">▶</button>
+            <button class="arcade-pad-btn" data-packer-act="rotate" type="button">↻ ROT</button>
+            <button class="arcade-pad-btn fire" data-packer-act="drop" type="button">⬇ DROP</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -2230,6 +2681,8 @@
 
       return {
         unlock,
+        tone,
+        noise,
         isMuted: () => muted,
         setMuted(v) {
           muted = !!v;
@@ -2631,7 +3084,12 @@
 
       if (btnOpen) btnOpen.addEventListener('click', () => {
         const curHash = (location.hash || '#cart-sim').replace('#', '');
-        const map = { 'cart-sim': 'cart', boxing: 'boxing', 'drip-pan': 'drip-pan', meeting: 'meeting', lockmaster: 'lockmaster' };
+        const map = {
+          'cart-sim': 'cart', boxing: 'boxing', 'drip-pan': 'drip-pan',
+          meeting: 'meeting', lockmaster: 'lockmaster',
+          diver: 'diver', frogger: 'frogger', whack: 'whack',
+          invaders: 'invaders', packer: 'packer'
+        };
         openModal(map[curHash] || 'cart');
       });
       if (btnClose) btnClose.addEventListener('click', () => modal.classList.add('hidden'));
@@ -5172,11 +5630,34 @@
       };
     })();
 
+    /* Expose core audio & leaderboard bridges for modular arcade pages (Pages 6-10) */
+    window.AudioEngine = AudioEngine;
+    window.SuiteLeaderboard = SuiteLeaderboard;
+    window.ArcadePages = window.ArcadePages || {};
+    window.playSuiteVoice = function (src) {
+      if (!src || AudioEngine.isMuted()) return;
+      try {
+        const normalized = src.replace(/^assets\/(?!audio\/)/, 'assets/audio/');
+        const a = new Audio(normalized);
+        a.volume = 0.82;
+        a.play().catch(() => {});
+      } catch (_) {}
+    };
+  </script>
+  <script src="games/flappy-diver.js"></script>
+  <script src="games/frogger.js"></script>
+  <script src="games/whack.js"></script>
+  <script src="games/invaders.js"></script>
+  <script src="games/packer.js"></script>
+  <script>
     /* ==========================================================================
        MULTI-PAGE HASH ROUTER & MOBILE AUDIO UNLOCK
        ========================================================================== */
     (function () {
-      const PAGES = ['lockmaster', 'drip-pan', 'boxing', 'cart-sim', 'meeting'];
+      const PAGES = [
+        'lockmaster', 'drip-pan', 'boxing', 'cart-sim', 'meeting',
+        'diver', 'frogger', 'whack', 'invaders', 'packer'
+      ];
       const tabs = document.querySelectorAll('.nav-tab');
       const panels = document.querySelectorAll('.page-panel');
       const muteBtn = document.getElementById('mute-btn');
@@ -5195,6 +5676,10 @@
         BoxingPage.setActive(page === 'boxing');
         CartSimPage.setActive(page === 'cart-sim');
         MeetingPage.setActive(page === 'meeting');
+        Object.keys(window.ArcadePages || {}).forEach(key => {
+          const mod = window.ArcadePages[key];
+          if (mod && typeof mod.setActive === 'function') mod.setActive(page === key);
+        });
       }
 
       window.addEventListener('hashchange', () => go(currentHashPage()));

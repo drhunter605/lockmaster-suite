@@ -1,8 +1,13 @@
-const CACHE_NAME = 'ji-lockmaster-v3';
+const CACHE_NAME = 'ji-lockmaster-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/games/flappy-diver.js',
+  '/games/frogger.js',
+  '/games/whack.js',
+  '/games/invaders.js',
+  '/games/packer.js',
   '/assets/icon-192.png',
   '/assets/icon-512.png',
   '/assets/lockmaster_bg.webp',
@@ -40,19 +45,34 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  if (new URL(event.request.url).pathname.startsWith('/api/')) return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((resp) => {
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/api/')) return;
+  const isAsset = url.pathname.startsWith('/assets/');
+  if (isAsset) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        const net = fetch(event.request).then((resp) => {
           if (resp && resp.status === 200 && resp.type === 'basic') {
             const copy = resp.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
           return resp;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+        }).catch(() => cached);
+        return cached || net;
+      })
+    );
+    return;
+  }
+  // Network-first for HTML & JS so game updates always load immediately
+  event.respondWith(
+    fetch(event.request)
+      .then((resp) => {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
