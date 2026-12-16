@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ji-lockmaster-v1';
+const CACHE_NAME = 'ji-lockmaster-v3';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -40,6 +40,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (new URL(event.request.url).pathname.startsWith('/api/')) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const networkFetch = fetch(event.request)

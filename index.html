@@ -660,9 +660,11 @@
       background: var(--slate-800);
       border: 3px solid var(--amber);
       border-radius: 6px;
-      padding: 16px 18px;
+      padding: 14px 16px;
       max-width: 510px;
       width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
       text-align: center;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
     }
@@ -725,6 +727,8 @@
       cursor: pointer;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .arcade-btn:active,
@@ -825,37 +829,493 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 12px;
+      gap: 8px 12px;
+      padding: 8px 12px;
       background: var(--slate-900);
       border-top: 3px solid #050811;
     }
 
-    .cart-hud-left,
-    .cart-hud-right {
+    .cart-hud-stats {
       display: flex;
-      flex-direction: column;
-      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
     }
-
-    .cart-hud-left { align-items: flex-start; }
-    .cart-hud-right { align-items: flex-end; }
 
     .hud-readout {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 5px;
       font-family: var(--font-mono);
     }
 
     .hud-lbl { font-size: 10.5px; font-weight: 800; color: var(--slate-400); }
-    .hud-val { font-size: 16px; font-weight: 900; color: #fff; }
+    .hud-val { font-size: 15px; font-weight: 900; color: #fff; }
     .hud-val.gold { color: var(--amber-light); }
 
-    .touch-pad { display: flex; gap: 6px; }
-    .touch-btn { min-width: 84px; padding: 13px 10px; }
+    /* Two-thumb mobile + desktop cockpit directly under the canvas */
+    .cart-cockpit {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px 12px 14px;
+      background: #0b1120;
+      border-top: 2px solid var(--slate-800);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .cockpit-left,
+    .cockpit-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .virtual-stick {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 72%, #090e1a 100%);
+      border: 3px solid var(--slate-700);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7), 0 3px 0 #050811;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: pointer;
+    }
+
+    .virtual-stick.active {
+      border-color: var(--amber);
+      box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.22), 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .virtual-stick::before,
+    .virtual-stick::after {
+      content: '';
+      position: absolute;
+      background: rgba(148, 163, 184, 0.22);
+      pointer-events: none;
+    }
+
+    .virtual-stick::before {
+      left: 50%;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      transform: translateX(-50%);
+    }
+
+    .virtual-stick::after {
+      top: 50%;
+      left: 14px;
+      right: 14px;
+      height: 2px;
+      transform: translateY(-50%);
+    }
+
+    .stick-dir-hint {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 900;
+      color: rgba(148, 163, 184, 0.55);
+      pointer-events: none;
+    }
+    .stick-dir-hint.n { top: 4px; left: 50%; transform: translateX(-50%); }
+    .stick-dir-hint.s { bottom: 4px; left: 50%; transform: translateX(-50%); }
+    .stick-dir-hint.w { left: 6px; top: 50%; transform: translateY(-50%); }
+    .stick-dir-hint.e { right: 6px; top: 50%; transform: translateY(-50%); }
+
+    .stick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fcd34d 0%, #d97706 70%, #92400e 100%);
+      border: 3px solid #090e1a;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .cockpit-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cockpit-toggle-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mini-toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 6px 9px;
+      background: var(--slate-800);
+      color: var(--slate-200);
+      border: 2px solid var(--slate-700);
+      border-radius: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .mini-toggle-btn.active {
+      background: #14532d;
+      border-color: #22c55e;
+      color: #dcfce7;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+    }
+
+    .touch-pad { display: flex; gap: 8px; }
+    .touch-btn { min-width: 78px; padding: 14px 10px; }
+    .pedal-pad {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .pedal-btn {
+      min-width: 74px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 10px 8px;
+    }
+    .pedal-btn small {
+      font-size: 9px;
+      opacity: 0.85;
+      font-weight: 700;
+    }
     .btn-accel { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); }
     .btn-brake { background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%); }
+
+    /* Leaderboard Submit Form (inside overlay) & Leaderboard Table Panel */
+    .lb-submit-box {
+      margin: 10px auto 12px auto;
+      padding: 10px;
+      background: #0b1120;
+      border: 2px solid var(--amber);
+      border-radius: 5px;
+      text-align: left;
+    }
+
+    .lb-submit-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--amber-light);
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .lb-submit-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .lb-name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      background: var(--slate-900);
+      border: 2px solid var(--slate-700);
+      border-radius: 4px;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .lb-name-input:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .lb-submit-msg {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .cart-leaderboard {
+      padding: 12px;
+      background: var(--slate-900);
+      border-top: 3px solid #050811;
+    }
+
+    .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .lb-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--amber-light);
+      letter-spacing: 0.6px;
+    }
+
+    .lb-filters {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .lb-filter-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      background: var(--slate-800);
+      color: var(--slate-400);
+      border: 1.5px solid var(--slate-700);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .lb-filter-btn.active {
+      background: #272a1e;
+      color: var(--amber-light);
+      border-color: var(--amber);
+    }
+
+    .lb-table-wrap {
+      overflow-x: auto;
+      background: #0b1120;
+      border: 2px solid var(--slate-700);
+      border-radius: 5px;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .lb-table th {
+      text-align: left;
+      padding: 7px 8px;
+      font-size: 10px;
+      color: var(--slate-400);
+      background: #0f172a;
+      border-bottom: 2px solid var(--slate-700);
+    }
+
+    .lb-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.55);
+      color: #f1f5f9;
+      white-space: nowrap;
+    }
+
+    .lb-table tr:last-child td { border-bottom: none; }
+    .lb-table tr.lb-row-highlight td {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fef08a;
+      font-weight: 800;
+    }
+
+    .lb-rank-1 { color: #facc15; font-weight: 900; }
+    .lb-rank-2 { color: #e2e8f0; font-weight: 900; }
+    .lb-rank-3 { color: #fb923c; font-weight: 900; }
+
+    .lb-kart-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #090e1a;
+    }
+    .lb-kart-pill.yellow { background: #facc15; }
+    .lb-kart-pill.red { background: #ef4444; color: #fff; }
+    .lb-kart-pill.silver { background: linear-gradient(135deg, #f8fafc, #94a3b8); }
+
+    .lb-empty {
+      padding: 16px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--slate-400);
+    }
+
+    /* TOP-BAR RANKS BUTTON, SUITE LEADERBOARD MODAL & SAFETY STAND-DOWN LOCKOUT */
+    .ranks-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 6px 9px;
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      color: #090e1a;
+      border: 2px solid #090e1a;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ranks-btn:hover { filter: brightness(1.08); }
+
+    .suite-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 60;
+    }
+
+    .suite-modal-card {
+      background: var(--slate-900);
+      border: 3px solid var(--amber);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
+    .suite-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #0b1120;
+      border-bottom: 2px solid var(--slate-700);
+    }
+
+    .suite-modal-head h3 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--amber-light);
+    }
+
+    .suite-modal-close {
+      background: var(--slate-800);
+      color: #fff;
+      border: 2px solid var(--slate-700);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .suite-lb-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: #0f172a;
+      border-bottom: 2px solid var(--slate-800);
+    }
+
+    .suite-lb-tab {
+      flex: 1;
+      min-width: 92px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 6px 6px;
+      background: var(--slate-800);
+      color: var(--slate-400);
+      border: 1.5px solid var(--slate-700);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .suite-lb-tab.active {
+      background: #272a1e;
+      color: var(--amber-light);
+      border-color: var(--amber);
+    }
+
+    .suite-lb-body {
+      padding: 10px 12px 14px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .suite-lb-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #0b1120;
+      border: 1.5px solid var(--slate-700);
+      border-radius: 5px;
+      padding: 8px 10px;
+    }
+
+    .suite-lb-profile label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--slate-400);
+    }
+
+    .standdown-card {
+      background: #1a0b0e;
+      border: 3px solid #ef4444;
+      border-radius: 8px;
+      max-width: 460px;
+      width: 100%;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(239, 68, 68, 0.45);
+    }
+    .standdown-card h3 {
+      margin: 0 0 8px 0;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: #fca5a5;
+    }
+    .standdown-card p {
+      margin: 0 0 14px 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #fecaca;
+    }
 
     .cart-tire-hud {
       display: flex;
@@ -1081,10 +1541,27 @@
       .boxing-controls { justify-content: center; }
       .ctrl-group { width: 100%; justify-content: center; }
       .arcade-btn { flex: 1; min-width: 68px; padding: 13px 6px; font-size: 11px; }
-      .cart-hud-bar { justify-content: center; }
-      .cart-hud-left, .cart-hud-right { width: 100%; align-items: center; }
-      .touch-pad { width: 100%; }
-      .touch-btn { flex: 1; }
+      .cart-bar-label, .kart-bar-label { display: none; }
+      .kart-bar { padding: 6px 8px; }
+      .kart-selector { flex-wrap: nowrap; gap: 5px; }
+      .kart-btn { min-width: 0; padding: 5px 6px; gap: 5px; }
+      .kart-swatch { width: 10px; height: 22px; }
+      .kart-info strong { font-size: 10px; }
+      .kart-info small { display: none; }
+      .cart-hud-bar { justify-content: space-between; padding: 6px 8px; gap: 6px; }
+      .cart-hud-stats { gap: 8px; }
+      .hud-val { font-size: 13.5px; }
+      .cart-tire-hud { padding: 4px 7px; gap: 6px; }
+      .cart-cockpit { padding: 8px 10px 10px 10px; gap: 8px; }
+      .virtual-stick { width: 112px; height: 112px; }
+      .stick-knob { width: 44px; height: 44px; margin-left: -22px; margin-top: -22px; }
+      .pedal-btn { min-width: 66px; min-height: 86px; font-size: 11px; }
+      .cockpit-center { gap: 4px; }
+      .mini-toggle-btn { font-size: 9.5px; padding: 5px 7px; }
+      .overlay-card { padding: 10px 12px; }
+      .overlay-card h3 { font-size: 14px; margin-bottom: 5px; }
+      .overlay-card p { font-size: 11.5px; margin-bottom: 7px; }
+      .controls-hint { font-size: 10px; margin-bottom: 8px; padding: 5px; }
     }
   </style>
 </head>
@@ -1109,13 +1586,65 @@
         <a href="#cart-sim" class="nav-tab" data-page="cart-sim" role="tab">[4. CART SIM]</a>
         <a href="#meeting" class="nav-tab" data-page="meeting" role="tab">[5. MEETING]</a>
       </nav>
+      <button id="btn-open-suite-lb" class="ranks-btn" title="Suite Leaderboard">🏆 RANKS</button>
       <button id="mute-btn" class="mute-btn" title="Toggle Audio">🔊</button>
     </header>
 
     <!-- GLOBAL OVERFLOW ALERT BANNER -->
     <div id="global-overflow-banner" class="overflow-banner hidden" role="alert">
-      <span>⚠️ DRIP PAN OVERFLOWING ON THE FLOOR! (-25% SANITY)</span>
+      <span id="global-overflow-text">⚠️ DRIP PAN OVERFLOWING ON THE FLOOR! (-25% SANITY)</span>
       <a href="#drip-pan" class="banner-action">[ GO DEPLOY PIG MATS ]</a>
+    </div>
+
+    <!-- SUITE-WIDE SHARED LEADERBOARD MODAL (ALL 5 PAGES) -->
+    <div id="suite-lb-modal" class="suite-modal hidden" role="dialog" aria-label="JI Lockmaster Global Leaderboard">
+      <div class="suite-modal-card">
+        <div class="suite-modal-head">
+          <h3>🏆 JI LOCKMASTER LEADERBOARD <span id="suite-lb-status" style="font-size:10px;color:#94a3b8;font-weight:700;"></span></h3>
+          <button id="btn-close-suite-lb" class="suite-modal-close" type="button">✖</button>
+        </div>
+        <div class="suite-lb-tabs" role="tablist">
+          <button class="suite-lb-tab active" data-suite-lb="cart" type="button">4. CART SIM</button>
+          <button class="suite-lb-tab" data-suite-lb="boxing" type="button">3. BOXING</button>
+          <button class="suite-lb-tab" data-suite-lb="drip-pan" type="button">2. DRIP PAN</button>
+          <button class="suite-lb-tab" data-suite-lb="meeting" type="button">5. MEETING</button>
+          <button class="suite-lb-tab" data-suite-lb="lockmaster" type="button">1. LOCKMASTER</button>
+        </div>
+        <div class="suite-lb-body">
+          <div class="suite-lb-profile">
+            <label for="suite-driver-name">YOUR CALLSIGN:</label>
+            <input id="suite-driver-name" class="lb-name-input" type="text" maxlength="16" placeholder="ENTER NAME" autocomplete="nickname" />
+            <button id="btn-save-suite-name" class="btn-industrial btn-gold btn-sm" type="button">SAVE</button>
+            <button id="btn-refresh-suite-lb" class="btn-industrial btn-steel btn-sm" type="button">↻ REFRESH</button>
+          </div>
+          <div class="lb-table-wrap">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>OPERATOR</th>
+                  <th>DETAILS</th>
+                  <th>SCORE</th>
+                </tr>
+              </thead>
+              <tbody id="suite-lb-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANDATORY SAFETY STAND-DOWN LOCKOUT MODAL (DRIP PAN SANITY = 0%) -->
+    <div id="standdown-modal" class="suite-modal hidden" role="alertdialog" aria-label="Mandatory Safety Stand-Down">
+      <div class="standdown-card">
+        <h3>🚨 MANDATORY SAFETY STAND-DOWN</h3>
+        <p>
+          You ignored the overflowing Drip Pan until <strong>Station Sanity hit 0%</strong>!
+          Oil has flooded the lock house and District Safety shut down operations.<br /><br />
+          Report to <strong>Page 2: Drip Pan</strong> and deploy <strong>3 Pig Mats</strong> to reopen the suite!
+        </p>
+        <button id="btn-standdown-go" class="btn-industrial btn-gold btn-xl" type="button">[ REPORT TO DRIP PAN ]</button>
+      </div>
     </div>
 
     <!-- APP INSTALL / HOME SCREEN SHORTCUT PROMPT -->
@@ -1170,6 +1699,7 @@
           <div class="primary-row">
             <button id="btn-consult-lm" class="btn-industrial btn-gold">CONSULT LOCKMASTER</button>
             <button id="btn-toggle-custom" class="btn-industrial btn-steel">ADD CUSTOM PHRASE [+]</button>
+            <button id="btn-lm-log-score" class="btn-industrial btn-dark btn-sm">🏆 LOG CONSULTS (0)</button>
           </div>
 
           <div id="custom-phrase-panel" class="custom-panel hidden">
@@ -1214,6 +1744,7 @@
             </div>
             <button id="btn-pig-mats" class="btn-industrial btn-steel btn-xl" disabled>[ DEPLOY PIG MATS ]</button>
             <button id="btn-demo-speed" class="btn-industrial btn-dark btn-sm">[ DEMO SPEED (10X): OFF ]</button>
+            <button id="btn-dp-log-score" class="btn-industrial btn-dark btn-sm">🏆 LOG STREAK (BEST: 0)</button>
           </div>
         </div>
 
@@ -1242,6 +1773,14 @@
               </p>
               <div class="controls-hint">
                 Keyboard: <code>A/D</code> or <code>←/→</code> Dodge · <code>S/↓</code> Duck · <code>Space</code> Block · <code>Z/X</code> Jab/Hook · <code>Enter</code> Star Uppercut
+              </div>
+              <div id="boxing-lb-submit-box" class="lb-submit-box hidden">
+                <label class="lb-submit-label" for="boxing-player-name">POST TO BOXING LEADERBOARD:</label>
+                <div class="lb-submit-row">
+                  <input id="boxing-player-name" class="lb-name-input" type="text" maxlength="16" placeholder="YOUR NAME / CALLSIGN" autocomplete="nickname" />
+                  <button id="btn-boxing-submit-score" class="btn-industrial btn-gold" type="button">[ SAVE ]</button>
+                </div>
+                <div id="boxing-lb-submit-msg" class="lb-submit-msg hidden"></div>
               </div>
               <button id="btn-boxing-start" class="btn-industrial btn-gold btn-xl">[ STEP INTO THE RING ]</button>
             </div>
@@ -1309,24 +1848,79 @@
                 Faster karts earn bigger score multipliers + a <strong>Clean Run Bonus</strong> for 0 blown tires.
               </p>
               <div class="controls-hint">
-                Keyboard: <code>WASD</code> / <code>Arrows</code> · <code>1/2/3</code> Switch Kart · Mobile: Multi-Touch Pads Below
+                Mobile: <code>Left Thumbstick</code> (point where to go!) + <code>GAS / BRAKE</code> or <code>AUTO-GAS</code> · Keyboard: <code>WASD / Arrows</code> · <code>1/2/3</code>
               </div>
+
+              <div id="cart-lb-submit-box" class="lb-submit-box hidden">
+                <label class="lb-submit-label" for="cart-player-name">POST TO LOCK WALL LEADERBOARD:</label>
+                <div class="lb-submit-row">
+                  <input id="cart-player-name" class="lb-name-input" type="text" maxlength="16" placeholder="YOUR NAME / CALLSIGN" autocomplete="nickname" />
+                  <button id="btn-cart-submit-score" class="btn-industrial btn-gold" type="button">[ SAVE ]</button>
+                </div>
+                <div id="cart-lb-submit-msg" class="lb-submit-msg hidden"></div>
+              </div>
+
               <button id="btn-cart-start" class="btn-industrial btn-gold btn-xl">[ START INSPECTION SHIFT ]</button>
             </div>
           </div>
         </div>
 
+        <!-- TWO-THUMB MOBILE + DESKTOP COCKPIT (DIRECTLY UNDER CANVAS) -->
+        <div class="cart-cockpit" aria-label="Cart Driving Controls">
+          <div class="cockpit-left">
+            <div id="cart-virtual-stick" class="virtual-stick" role="application" aria-label="Analog Steering Stick">
+              <span class="stick-dir-hint n">N</span>
+              <span class="stick-dir-hint s">S</span>
+              <span class="stick-dir-hint w">W</span>
+              <span class="stick-dir-hint e">E</span>
+              <div id="cart-stick-knob" class="stick-knob"></div>
+            </div>
+            <div id="cart-lr-pad" class="touch-pad hidden">
+              <button class="arcade-btn touch-btn" data-cart-input="left">[◀ L]</button>
+              <button class="arcade-btn touch-btn" data-cart-input="right">[R ▶]</button>
+            </div>
+          </div>
+
+          <div class="cockpit-center">
+            <div class="cockpit-toggle-row">
+              <button id="btn-cart-autogas" class="mini-toggle-btn" type="button" aria-pressed="false">AUTO-GAS: OFF</button>
+              <button id="btn-cart-steermode" class="mini-toggle-btn" type="button">STEER: STICK</button>
+            </div>
+            <button id="btn-cart-jump-lb" class="mini-toggle-btn" type="button">🏆 LEADERBOARD</button>
+          </div>
+
+          <div class="cockpit-right">
+            <div class="pedal-pad">
+              <button class="arcade-btn pedal-btn btn-brake" data-cart-input="brake">
+                <span>BRAKE</span>
+                <small>REV</small>
+              </button>
+              <button class="arcade-btn pedal-btn btn-accel" data-cart-input="accel">
+                <span>GAS</span>
+                <small>GO</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPACT TELEMETRY & 4-TIRE HUD -->
         <div class="cart-hud-bar">
-          <div class="cart-hud-left">
+          <div class="cart-hud-stats">
             <div class="hud-readout">
-              <span class="hud-lbl">SPEED:</span>
+              <span class="hud-lbl">SPD:</span>
               <span id="cart-speed" class="hud-val">0 MPH</span>
-              <span class="hud-lbl" style="margin-left:8px;">SHIFT CLOCK:</span>
+            </div>
+            <div class="hud-readout">
+              <span class="hud-lbl">CLOCK:</span>
               <span id="cart-clock" class="hud-val mono">01:30</span>
             </div>
-            <div class="touch-pad">
-              <button class="arcade-btn touch-btn" data-cart-input="left">[STEER L]</button>
-              <button class="arcade-btn touch-btn" data-cart-input="right">[STEER R]</button>
+            <div class="hud-readout">
+              <span class="hud-lbl">RUNS:</span>
+              <span id="cart-runs" class="hud-val">0</span>
+            </div>
+            <div class="hud-readout">
+              <span class="hud-lbl">SCORE:</span>
+              <span id="cart-score" class="hud-val gold">0</span>
             </div>
           </div>
 
@@ -1346,18 +1940,33 @@
               </div>
             </div>
           </div>
+        </div>
 
-          <div class="cart-hud-right">
-            <div class="hud-readout">
-              <span class="hud-lbl">RUNS:</span>
-              <span id="cart-runs" class="hud-val">0</span>
-              <span class="hud-lbl" style="margin-left:8px;">SCORE:</span>
-              <span id="cart-score" class="hud-val gold">0</span>
+        <!-- LOCK WALL CART LEADERBOARD -->
+        <div id="cart-leaderboard-panel" class="cart-leaderboard">
+          <div class="lb-header">
+            <div class="lb-title">🏆 LOCK WALL LEADERBOARD <span id="cart-lb-source" style="font-size:10px;color:#94a3b8;font-weight:700;"></span></div>
+            <div class="lb-filters" role="group" aria-label="Filter Leaderboard by Kart">
+              <button class="lb-filter-btn active" data-lb-filter="all" type="button">ALL</button>
+              <button class="lb-filter-btn" data-lb-filter="yellow" type="button">YELLOW</button>
+              <button class="lb-filter-btn" data-lb-filter="red" type="button">RED</button>
+              <button class="lb-filter-btn" data-lb-filter="silver" type="button">SILVER</button>
             </div>
-            <div class="touch-pad">
-              <button class="arcade-btn touch-btn btn-accel" data-cart-input="accel">[ACCEL]</button>
-              <button class="arcade-btn touch-btn btn-brake" data-cart-input="brake">[BRAKE]</button>
-            </div>
+          </div>
+          <div class="lb-table-wrap">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>DRIVER</th>
+                  <th>KART</th>
+                  <th>RUNS</th>
+                  <th>CLEAN</th>
+                  <th>SCORE</th>
+                </tr>
+              </thead>
+              <tbody id="cart-lb-body"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -1395,6 +2004,7 @@
             <button id="btn-meeting-toggle" class="btn-industrial btn-gold">[ LOOK AT LANDLINE ]</button>
             <button id="btn-meeting-nod" class="btn-industrial btn-steel">[ SAY "COPY THAT" ]</button>
             <button id="btn-meeting-static" class="btn-industrial btn-dark">[ FAKE BAD SIGNAL ]</button>
+            <button id="btn-meeting-log-score" class="btn-industrial btn-dark btn-sm">🏆 LOG STREAK (0)</button>
           </div>
           <div class="meeting-telemetry">
             <div class="hud-readout">
@@ -1456,6 +2066,7 @@
       minDripSeconds: 60,   // Minimum random drip pan fill time (1m 00s)
       maxDripSeconds: 599,  // Maximum random drip pan fill time (9m 59s, strictly under 10 min)
       shiftDurationSeconds: 90, // Cart Simulator inspection shift duration
+      leaderboardApiUrl: '/api/leaderboard', // Shared Vercel API endpoint; auto-falls back to localStorage offline
       karts: {
         yellow: {
           name: "SAFETY YELLOW",
@@ -1832,6 +2443,218 @@
     })();
 
     /* ==========================================================================
+       SHARED SUITE-WIDE LEADERBOARD CLIENT (ALL 5 PAGES)
+       Syncs with /api/leaderboard (Upstash Redis on Vercel) + localStorage fallback
+       ========================================================================== */
+    const SuiteLeaderboard = (function () {
+      const NAME_KEY = 'ji_lockmaster_driver_name';
+      const STORAGE_PREFIX = 'ji_lockmaster_lb_v1_';
+      const modal = document.getElementById('suite-lb-modal');
+      const statusEl = document.getElementById('suite-lb-status');
+      const tbody = document.getElementById('suite-lb-tbody');
+      const nameInput = document.getElementById('suite-driver-name');
+      const btnOpen = document.getElementById('btn-open-suite-lb');
+      const btnClose = document.getElementById('btn-close-suite-lb');
+      const btnSaveName = document.getElementById('btn-save-suite-name');
+      const btnRefresh = document.getElementById('btn-refresh-suite-lb');
+      const tabs = document.querySelectorAll('[data-suite-lb]');
+
+      const cache = {};
+      let activeGame = 'cart';
+      let highlightId = null;
+      let isOnlineShared = false;
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      function sanitizeName(raw) {
+        return String(raw || '').replace(/[^a-zA-Z0-9 _\-.#]/g, '').trim().toUpperCase().slice(0, 16) || 'LOCKMASTER';
+      }
+
+      function getSavedName() {
+        try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; }
+      }
+
+      function setSavedName(name) {
+        const clean = sanitizeName(name);
+        try { localStorage.setItem(NAME_KEY, clean); } catch (e) {}
+        if (nameInput) nameInput.value = clean;
+        return clean;
+      }
+
+      function loadLocal(game) {
+        try {
+          const key = game === 'cart' ? 'ji_lockmaster_cart_leaderboard_v1' : (STORAGE_PREFIX + game);
+          const raw = localStorage.getItem(key);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+
+      function saveLocal(game, entries) {
+        try {
+          const key = game === 'cart' ? 'ji_lockmaster_cart_leaderboard_v1' : (STORAGE_PREFIX + game);
+          localStorage.setItem(key, JSON.stringify(entries.slice(0, 50)));
+        } catch (e) {}
+      }
+
+      function canUseApi() {
+        return Boolean(LOCKMASTER_CONFIG.leaderboardApiUrl) && location.protocol !== 'file:';
+      }
+
+      async function fetchGame(game) {
+        let entries = loadLocal(game);
+        if (canUseApi()) {
+          try {
+            const resp = await fetch(`${LOCKMASTER_CONFIG.leaderboardApiUrl}?game=${encodeURIComponent(game)}`, { cache: 'no-store' });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data && Array.isArray(data.entries)) {
+                entries = data.entries;
+                isOnlineShared = Boolean(data.persistent);
+                saveLocal(game, entries);
+              }
+            }
+          } catch (e) {}
+        }
+        entries.sort((a, b) => (b.score - a.score) || ((b.runs || 0) - (a.runs || 0)));
+        cache[game] = entries;
+        return { entries, shared: isOnlineShared };
+      }
+
+      async function submit(game, payload) {
+        if (typeof DripPanPage !== 'undefined' && DripPanPage.isSpillCitationActive && DripPanPage.isSpillCitationActive()) {
+          return { ok: false, blocked: true, message: '⚠️ SAFETY CITATION: CLEAN UP DRIP PAN SPILL FIRST!' };
+        }
+        const name = setSavedName(payload.name || getSavedName() || 'LOCKMASTER');
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          game,
+          name,
+          score: Math.max(0, Math.floor(Number(payload.score) || 0)),
+          detail: String(payload.detail || '').slice(0, 28),
+          kart: payload.kart,
+          runs: payload.runs,
+          clean: payload.clean,
+          ts: Date.now()
+        };
+
+        let entries = loadLocal(game);
+        entries.push(entry);
+        entries.sort((a, b) => (b.score - a.score) || ((b.runs || 0) - (a.runs || 0)));
+        entries = entries.slice(0, 50);
+        saveLocal(game, entries);
+
+        let shared = false;
+        if (canUseApi()) {
+          try {
+            const resp = await fetch(LOCKMASTER_CONFIG.leaderboardApiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(entry)
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              if (data && Array.isArray(data.entries)) {
+                entries = data.entries;
+                shared = Boolean(data.persistent);
+                isOnlineShared = shared;
+                if (data.entry && data.entry.id) entry.id = data.entry.id;
+                saveLocal(game, entries);
+              }
+            }
+          } catch (e) {}
+        }
+
+        cache[game] = entries;
+        const rank = entries.findIndex(e => e.id === entry.id) + 1;
+        return { ok: true, entry, entries, rank, shared };
+      }
+
+      function promptAndSubmit(game, score, detail, label) {
+        if (typeof DripPanPage !== 'undefined' && DripPanPage.isSpillCitationActive && DripPanPage.isSpillCitationActive()) {
+          alert('⚠️ SAFETY CITATION ACTIVE! Deploy Pig Mats on Page 2 (Drip Pan) before logging scores.');
+          return;
+        }
+        if (score <= 0) {
+          openModal(game);
+          return;
+        }
+        const current = getSavedName();
+        const entered = window.prompt(`Post ${label} (${score.toLocaleString()}) to the Leaderboard!\nEnter your Name / Callsign:`, current || '');
+        if (entered === null) return;
+        submit(game, { name: entered, score, detail }).then(res => {
+          if (res.ok) openModal(game, res.entry.id);
+          else if (res.message) alert(res.message);
+        });
+      }
+
+      function renderModalTable() {
+        if (!tbody) return;
+        const entries = (cache[activeGame] || []).slice(0, 15);
+        if (statusEl) {
+          statusEl.textContent = isOnlineShared ? '· ONLINE (SHARED)' : '· LOCAL / READY FOR CLOUD';
+        }
+        if (!entries.length) {
+          tbody.innerHTML = `<tr><td colspan="4" class="lb-empty">No scores logged for this page yet — be the first!</td></tr>`;
+          return;
+        }
+        const kartNames = { yellow: 'YELLOW', red: 'RED', silver: 'SILVER' };
+        tbody.innerHTML = entries.map((e, i) => {
+          const rank = i + 1;
+          const rCls = rank === 1 ? 'lb-rank-1' : rank === 2 ? 'lb-rank-2' : rank === 3 ? 'lb-rank-3' : '';
+          const hl = e.id && e.id === highlightId ? 'lb-row-highlight' : '';
+          let det = escapeHtml(e.detail || '');
+          if (activeGame === 'cart') {
+            const kk = kartNames[e.kart] ? e.kart : 'yellow';
+            det = `<span class="lb-kart-pill ${kk}">${kartNames[kk]}</span> ${Number(e.runs) || 0} runs${e.clean ? ' ★' : ''}`;
+          }
+          return `<tr class="${hl}">
+            <td class="${rCls}">#${rank}</td>
+            <td>${escapeHtml(e.name || 'LOCKMASTER')}</td>
+            <td>${det || '—'}</td>
+            <td style="color:#fcd34d;font-weight:900;">${Number(e.score || 0).toLocaleString()}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      async function openModal(game = 'cart', hlId = null) {
+        activeGame = game;
+        highlightId = hlId;
+        if (nameInput) nameInput.value = getSavedName();
+        tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-suite-lb') === activeGame));
+        if (modal) modal.classList.remove('hidden');
+        await fetchGame(activeGame);
+        renderModalTable();
+      }
+
+      if (btnOpen) btnOpen.addEventListener('click', () => {
+        const curHash = (location.hash || '#cart-sim').replace('#', '');
+        const map = { 'cart-sim': 'cart', boxing: 'boxing', 'drip-pan': 'drip-pan', meeting: 'meeting', lockmaster: 'lockmaster' };
+        openModal(map[curHash] || 'cart');
+      });
+      if (btnClose) btnClose.addEventListener('click', () => modal.classList.add('hidden'));
+      if (modal) modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+      if (btnSaveName) btnSaveName.addEventListener('click', () => {
+        if (nameInput) setSavedName(nameInput.value);
+      });
+      if (btnRefresh) btnRefresh.addEventListener('click', async () => {
+        await fetchGame(activeGame);
+        renderModalTable();
+      });
+      tabs.forEach(t => t.addEventListener('click', async () => {
+        activeGame = t.getAttribute('data-suite-lb') || 'cart';
+        highlightId = null;
+        tabs.forEach(b => b.classList.toggle('active', b === t));
+        await fetchGame(activeGame);
+        renderModalTable();
+      }));
+
+      return { getSavedName, setSavedName, fetchGame, submit, promptAndSubmit, openModal, escapeHtml };
+    })();
+
+    /* ==========================================================================
        PAGE 1: THE LOCKMASTER (#lockmaster) — Fisher-Yates Shuffle Deck
        ========================================================================== */
     const LockmasterPage = (function () {
@@ -1850,7 +2673,20 @@
       // Phone / Walk-away state machine: 'phone' | 'talking' | 'ringing' | 'walking' | 'away' | 'returning'
       let lmMode = 'phone';
       let clickCount = 0;
+      let totalConsults = 0;
+      let walkAwaysSurvived = 0;
       let clicksUntilCall = rollWalkAwayClicks();
+      const btnLmLogScore = document.getElementById('btn-lm-log-score');
+      if (btnLmLogScore) {
+        btnLmLogScore.addEventListener('click', () => {
+          SuiteLeaderboard.promptAndSubmit(
+            'lockmaster',
+            totalConsults,
+            `${totalConsults} consults · ${walkAwaysSurvived} calls`,
+            'Lockmaster Consults'
+          );
+        });
+      }
       let walkOffsetX = 0;
       let lastFrameTs = performance.now();
 
@@ -1953,7 +2789,10 @@
         }
 
         clickCount += 1;
+        totalConsults += 1;
+        if (btnLmLogScore) btnLmLogScore.textContent = `🏆 LOG CONSULTS (${totalConsults})`;
         if (clickCount >= clicksUntilCall) {
+          walkAwaysSurvived += 1;
           triggerPhoneWalkAway();
           return;
         }
@@ -2170,7 +3009,14 @@
         cycleDuration: rollCycleSeconds(),
         elapsed: 0,
         streak: 0,
+        bestStreak: 0,
         overflowed: false,
+        spillStage: 0,      // 0=clean, 1=overflow, 2=spreading sabotage, 3=safety citation, 4=stand-down lockout
+        spillIgnoredSec: 0,
+        nextEscalateIn: 0,  // RNG 14–28s before Stage 2 sabotage kicks in
+        nextDrainIn: 0,     // RNG 7–13s between continuous -5% Sanity drains
+        matsRequired: 1,
+        matsDeployed: 0,
         puddleRadius: 0,
         demoSpeed: false,
         lastTick: performance.now(),
@@ -2189,6 +3035,27 @@
       const navWarn = document.getElementById('nav-drip-warn');
       const navTab = document.querySelector('.nav-tab[data-page="drip-pan"]');
       const globalBanner = document.getElementById('global-overflow-banner');
+      const globalBannerText = document.getElementById('global-overflow-text');
+      const standdownModal = document.getElementById('standdown-modal');
+      const btnStanddownGo = document.getElementById('btn-standdown-go');
+      const btnLogStreak = document.getElementById('btn-dp-log-score');
+
+      if (btnStanddownGo) {
+        btnStanddownGo.addEventListener('click', () => {
+          standdownModal.classList.add('hidden');
+          window.location.hash = '#drip-pan';
+        });
+      }
+      if (btnLogStreak) {
+        btnLogStreak.addEventListener('click', () => {
+          SuiteLeaderboard.promptAndSubmit(
+            'drip-pan',
+            state.bestStreak,
+            `${state.bestStreak} clean empties`,
+            'Drip Pan Clean Streak'
+          );
+        });
+      }
 
       const elHealthPct = document.getElementById('dp-health-pct');
       const elHealthBar = document.getElementById('dp-health-bar');
@@ -2218,10 +3085,19 @@
         const pct = Math.min(100, Math.floor(state.level));
         const crit = pct >= 80 || state.overflowed;
 
-        navPct.textContent = state.overflowed ? 'OVERFLOW!' : `${pct}%`;
+        navPct.textContent = state.overflowed ? (state.spillStage >= 4 ? 'LOCKOUT!' : 'OVERFLOW!') : `${pct}%`;
         navWarn.classList.toggle('hidden', !crit);
         navTab.classList.toggle('drip-critical', crit);
         globalBanner.classList.toggle('hidden', !(state.overflowed && !activePage));
+        if (globalBannerText && state.overflowed) {
+          if (state.spillStage >= 4) globalBannerText.textContent = '🚨 SANITY 0% — MANDATORY SAFETY STAND-DOWN! DEPLOY 3 PIG MATS!';
+          else if (state.spillStage === 3) globalBannerText.textContent = '🚨 SAFETY CITATION! OIL SPREADING & SCORES LOCKED — DEPLOY PIG MATS!';
+          else if (state.spillStage === 2) globalBannerText.textContent = '⚠️ OIL SPREADING TO OTHER TABS! SANITY DRAINING — DEPLOY PIG MATS!';
+          else globalBannerText.textContent = '⚠️ DRIP PAN OVERFLOWING ON THE FLOOR! (-25% SANITY)';
+        }
+        if (standdownModal) {
+          standdownModal.classList.toggle('hidden', !(state.spillStage >= 4 && !activePage));
+        }
 
         elHealthPct.textContent = `${state.health}%`;
         const col = state.health >= 60 ? 'green' : state.health >= 30 ? 'amber' : 'red';
@@ -2230,22 +3106,29 @@
         cells.forEach((c, i) => { c.className = 'seg-cell' + (i < filled ? ` on-${col}` : ''); });
 
         let word = 'NOMINAL', lcol = 'green';
-        if (state.overflowed) { word = 'OVERFLOW!'; lcol = 'red'; }
+        if (state.overflowed) {
+          word = state.spillStage >= 4 ? 'STAND-DOWN!' : state.spillStage === 3 ? 'CITATION!' : state.spillStage === 2 ? 'SPREADING!' : 'OVERFLOW!';
+          lcol = 'red';
+        }
         else if (pct >= 80) { word = 'CRITICAL'; lcol = 'red'; }
         else if (pct >= 50) { word = 'RISING'; lcol = 'amber'; }
         elLevelText.textContent = `${pct}% (${word})`;
         elLevelText.className = `tele-val big ${lcol}`;
 
         const rem = Math.max(0, state.cycleDuration - state.elapsed);
-        elTimerText.textContent = state.overflowed ? '00:00' : fmtTime(rem);
+        elTimerText.textContent = state.overflowed ? `+${fmtTime(state.spillIgnoredSec)}` : fmtTime(rem);
         elTimerText.className = `tele-val big mono ${crit ? 'red' : ''}`;
         elStreakText.textContent = String(state.streak);
+        if (btnLogStreak) btnLogStreak.textContent = `🏆 LOG STREAK (BEST: ${state.bestStreak})`;
 
         const rate = (PAN_LITERS / (state.cycleDuration / 60)) * (state.demoSpeed ? 10 : 1);
         elRateText.textContent = `RATE: ${rate.toFixed(2)} L/min`;
 
         btnEmpty.disabled = state.overflowed || state.level < 1;
         btnPig.disabled = !state.overflowed;
+        btnPig.textContent = state.overflowed && state.matsRequired > 1
+          ? `[ DEPLOY PIG MAT (${state.matsDeployed}/${state.matsRequired}) ]`
+          : '[ DEPLOY PIG MATS ]';
         btnDemo.textContent = `[ DEMO SPEED (10X): ${state.demoSpeed ? 'ON' : 'OFF'} ]`;
         btnDemo.classList.toggle('active-toggle', state.demoSpeed);
       }
@@ -2254,6 +3137,7 @@
         if (state.overflowed) return;
         AudioEngine.emptyPan();
         state.streak += 1;
+        if (!state.demoSpeed && state.streak > state.bestStreak) state.bestStreak = state.streak;
         state.health = Math.min(100, state.health + 10);
         state.level = 0;
         state.elapsed = 0;
@@ -2265,7 +3149,17 @@
       btnPig.addEventListener('click', () => {
         if (!state.overflowed) return;
         AudioEngine.pigMats();
+        state.matsDeployed += 1;
+        if (state.matsDeployed < state.matsRequired) {
+          state.puddleRadius = Math.max(0.25, 1 - state.matsDeployed / state.matsRequired);
+          updateUI();
+          return;
+        }
         state.overflowed = false;
+        state.spillStage = 0;
+        state.spillIgnoredSec = 0;
+        state.matsRequired = 1;
+        state.matsDeployed = 0;
         state.puddleRadius = 0;
         state.level = 0;
         state.elapsed = 0;
@@ -2287,14 +3181,45 @@
           state.level = Math.min(100, (state.elapsed / state.cycleDuration) * 100);
           if (state.level >= 100) {
             state.overflowed = true;
+            state.spillStage = 1;
+            state.spillIgnoredSec = 0;
+            state.nextEscalateIn = 14 + Math.random() * 14; // RNG 14–28s before oil spreads to other tabs
+            state.nextDrainIn = 7 + Math.random() * 6;     // RNG 7–13s between continuous Sanity drains
+            state.matsRequired = 1;
+            state.matsDeployed = 0;
             state.level = 100;
             state.health = Math.max(0, state.health - 25);
             state.streak = 0;
+            if (state.health <= 0) { state.spillStage = 4; state.matsRequired = 3; }
+            else if (state.health <= 25) { state.spillStage = 3; state.matsRequired = 2; }
             AudioEngine.overflowAlarm();
             updateUI();
           }
         } else {
           state.puddleRadius = Math.min(1, state.puddleRadius + dt * 0.55);
+          state.spillIgnoredSec += dt * (state.demoSpeed ? 3 : 1);
+          if (state.spillStage === 1 && state.spillIgnoredSec >= state.nextEscalateIn) {
+            state.spillStage = 2;
+            state.matsRequired = Math.max(state.matsRequired, 2);
+            AudioEngine.overflowAlarm();
+            updateUI();
+          }
+          if (state.spillStage >= 2 && state.health > 0) {
+            state.nextDrainIn -= dt * (state.demoSpeed ? 3 : 1);
+            if (state.nextDrainIn <= 0) {
+              state.nextDrainIn = 7 + Math.random() * 6; // RNG 7–13s drain cadence
+              state.health = Math.max(0, state.health - 5);
+              if (state.health <= 0) {
+                state.spillStage = 4;
+                state.matsRequired = 3;
+                AudioEngine.overflowAlarm();
+              } else if (state.health <= 25 && state.spillStage < 3) {
+                state.spillStage = 3;
+                state.matsRequired = Math.max(state.matsRequired, 2);
+              }
+              updateUI();
+            }
+          }
         }
 
         if (state.pigFlash > 0) state.pigFlash = Math.max(0, state.pigFlash - dt * 1.4);
@@ -2444,7 +3369,13 @@
       updateUI();
       requestAnimationFrame(loop);
 
-      return { setActive(f) { activePage = !!f; updateUI(); } };
+      return {
+        setActive(f) { activePage = !!f; updateUI(); },
+        getSpillStage() { return state.spillStage; },
+        isSpillCitationActive() { return state.overflowed && state.spillStage >= 3; },
+        isStandDownActive() { return state.overflowed && state.spillStage >= 4; },
+        getBestStreak() { return state.bestStreak; }
+      };
     })();
 
     /* ==========================================================================
@@ -2458,6 +3389,38 @@
       const overlayDesc = document.getElementById('boxing-overlay-desc');
       const btnStart = document.getElementById('btn-boxing-start');
       const btnStar = document.getElementById('btn-star-uppercut');
+      const boxLbSubmitBox = document.getElementById('boxing-lb-submit-box');
+      const boxNameInput = document.getElementById('boxing-player-name');
+      const btnBoxSubmit = document.getElementById('btn-boxing-submit-score');
+      const boxSubmitMsg = document.getElementById('boxing-lb-submit-msg');
+      let pendingBoxScore = null;
+
+      async function handleBoxScoreSubmit() {
+        if (!pendingBoxScore || !boxNameInput || !btnBoxSubmit) return;
+        const res = await SuiteLeaderboard.submit('boxing', {
+          name: boxNameInput.value,
+          score: pendingBoxScore.score,
+          detail: pendingBoxScore.detail
+        });
+        if (!res.ok) {
+          if (boxSubmitMsg) {
+            boxSubmitMsg.textContent = res.message || 'Could not save score.';
+            boxSubmitMsg.style.color = '#f87171';
+            boxSubmitMsg.classList.remove('hidden');
+          }
+          return;
+        }
+        pendingBoxScore = null;
+        btnBoxSubmit.disabled = true;
+        btnBoxSubmit.textContent = '[ SAVED ✓ ]';
+        if (boxSubmitMsg) {
+          boxSubmitMsg.style.color = '#4ade80';
+          boxSubmitMsg.textContent = `SAVED AS ${res.entry.name} — RANK #${res.rank || 1}!`;
+          boxSubmitMsg.classList.remove('hidden');
+        }
+      }
+      if (btnBoxSubmit) btnBoxSubmit.addEventListener('click', handleBoxScoreSubmit);
+      if (boxNameInput) boxNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleBoxScoreSubmit(); } });
 
       let activePage = false;
       let lastTs = performance.now();
@@ -2492,6 +3455,9 @@
         g.mode = 'fight'; g.round = 1; g.clock = 180; g.bossKDs = 0; g.playerKDs = 0; g.popups = [];
         g.p = { hp: 100, stamina: 100, stars: 1, state: 'idle', timer: 0, holdBlock: false, dealt: false };
         g.b = { hp: 100, state: 'idle', timer: 0, cd: 1.2, dealt: false, stun: 0, glint: 0 };
+        pendingBoxScore = null;
+        if (boxLbSubmitBox) boxLbSubmitBox.classList.add('hidden');
+        if (boxSubmitMsg) boxSubmitMsg.classList.add('hidden');
         overlay.classList.add('hidden');
         AudioEngine.bell();
         banner('ROUND 1 — FIGHT!', 1.4);
@@ -2501,9 +3467,23 @@
       function endMatch(win, title, desc) {
         g.mode = win ? 'win' : 'lose';
         AudioEngine.koFanfare(win);
+        const roundBonus = win ? Math.max(0, (4 - g.round) * 400) : 0;
+        const hpBonus = Math.round(g.p.hp * 6);
+        const kdBonus = g.bossKDs * 250;
+        const fightScore = (win ? 1000 : 150) + roundBonus + hpBonus + kdBonus;
+        const detail = `${win ? 'WIN' : 'LOSS'} · R${g.round} · ${Math.round(g.p.hp)}% HP`;
         overlayTitle.textContent = title;
-        overlayDesc.innerHTML = desc;
+        overlayDesc.innerHTML = `${desc}<br>Fight Score: <strong>${fightScore.toLocaleString()}</strong>`;
         btnStart.textContent = '[ REMATCH ]';
+        if (boxLbSubmitBox && boxNameInput && btnBoxSubmit) {
+          pendingBoxScore = { score: fightScore, detail };
+          const saved = SuiteLeaderboard.getSavedName();
+          if (saved && !boxNameInput.value) boxNameInput.value = saved;
+          btnBoxSubmit.disabled = false;
+          btnBoxSubmit.textContent = '[ SAVE ]';
+          if (boxSubmitMsg) boxSubmitMsg.classList.add('hidden');
+          boxLbSubmitBox.classList.remove('hidden');
+        }
         overlay.classList.remove('hidden');
       }
 
@@ -2547,8 +3527,9 @@
         if (action === 'dodgeL' || action === 'dodgeR' || action === 'duck') {
           g.p.state = action; g.p.timer = 0.42; AudioEngine.whoosh();
         } else if (action === 'jab' || action === 'hook') {
-          const cost = action === 'jab' ? 12 : 17;
-          if (g.p.stamina < cost) { g.p.state = 'tired'; g.p.timer = 0.65; popup('TIRED!', 420, 310, '#f87171'); return; }
+          const spillSlip = (typeof DripPanPage !== 'undefined' && DripPanPage.getSpillStage && DripPanPage.getSpillStage() >= 2) ? 1.35 : 1.0;
+          const cost = Math.round((action === 'jab' ? 12 : 17) * spillSlip);
+          if (g.p.stamina < cost) { g.p.state = 'tired'; g.p.timer = 0.65; popup(spillSlip > 1 ? 'SLIPPERY! TIRED!' : 'TIRED!', 420, 310, '#f87171'); return; }
           g.p.stamina -= cost; g.p.state = action; g.p.timer = action === 'jab' ? 0.24 : 0.30; g.p.dealt = false;
           AudioEngine.whoosh();
         } else if (action === 'star') {
@@ -2963,6 +3944,21 @@
       const overlayDesc = document.getElementById('cart-overlay-desc');
       const btnStart = document.getElementById('btn-cart-start');
 
+      const lbSubmitBox = document.getElementById('cart-lb-submit-box');
+      const lbNameInput = document.getElementById('cart-player-name');
+      const btnLbSubmit = document.getElementById('btn-cart-submit-score');
+      const lbSubmitMsg = document.getElementById('cart-lb-submit-msg');
+      const lbBody = document.getElementById('cart-lb-body');
+      const lbSource = document.getElementById('cart-lb-source');
+      const lbPanel = document.getElementById('cart-leaderboard-panel');
+      const btnJumpLb = document.getElementById('btn-cart-jump-lb');
+
+      const stickEl = document.getElementById('cart-virtual-stick');
+      const stickKnob = document.getElementById('cart-stick-knob');
+      const lrPadEl = document.getElementById('cart-lr-pad');
+      const btnAutoGas = document.getElementById('btn-cart-autogas');
+      const btnSteerMode = document.getElementById('btn-cart-steermode');
+
       const elSpeed = document.getElementById('cart-speed');
       const elClock = document.getElementById('cart-clock');
       const elRuns = document.getElementById('cart-runs');
@@ -2974,11 +3970,23 @@
 
       // Course spans x = 0 to COURSE_LEN (back-and-forth inspection checkpoints at East & West walls!)
       const COURSE_LEN = 1860;
+      const LB_STORAGE_KEY = 'ji_lockmaster_cart_leaderboard_v1';
+      const DRIVER_NAME_KEY = 'ji_lockmaster_driver_name';
       let activePage = false;
       let lastTs = performance.now();
       let selectedKart = 'yellow';
+      let autoGas = false;
+      let steerMode = 'stick'; // 'stick' (analog direct-heading) | 'lr' (classic L/R buttons)
+      let steerSmooth = 0;
 
       const input = { left: false, right: false, accel: false, brake: false };
+      const stick = { active: false, pointerId: null, dx: 0, dy: 0, mag: 0, angle: 0 };
+      const activePointers = { left: new Set(), right: new Set(), accel: new Set(), brake: new Set() };
+
+      let lbEntries = [];
+      let lbFilter = 'all';
+      let lbHighlightId = null;
+      let pendingScoreSubmission = null;
 
       const g = {
         mode: 'idle',
@@ -3066,9 +4074,119 @@
         g.shiftClock = LOCKMASTER_CONFIG.shiftDurationSeconds;
         g.score = 0; g.runsCompleted = 0; g.targetEnd = 'east';
         g.cameraX = 0; g.shake = 0; g.skids = []; g.popups = [];
+        steerSmooth = 0;
+        pendingScoreSubmission = null;
+        if (lbSubmitBox) lbSubmitBox.classList.add('hidden');
+        if (lbSubmitMsg) lbSubmitMsg.classList.add('hidden');
         g.cart = { x: 95, y: 190, vx: 0, vy: 0, angle: 0, angVel: 0, invuln: 0.6, onSnow: false, tires: { FL: true, FR: true, RL: true, RR: true } };
         overlay.classList.add('hidden');
         updateTireHUD();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      }
+
+      function loadLocalLeaderboard() {
+        try {
+          const raw = localStorage.getItem(LB_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+
+      function saveLocalLeaderboard(entries) {
+        try { localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(entries.slice(0, 50))); } catch (e) {}
+      }
+
+      async function refreshLeaderboard() {
+        const res = await SuiteLeaderboard.fetchGame('cart');
+        lbEntries = res.entries;
+        if (lbSource) lbSource.textContent = res.shared ? '(ONLINE · SHARED)' : '(LOCAL · READY FOR CLOUD)';
+        renderLeaderboard();
+      }
+
+      function renderLeaderboard() {
+        if (!lbBody) return;
+        const filtered = lbEntries
+          .filter(e => lbFilter === 'all' || e.kart === lbFilter)
+          .sort((a, b) => (b.score - a.score) || (b.runs - a.runs))
+          .slice(0, 15);
+
+        if (!filtered.length) {
+          lbBody.innerHTML = `<tr><td colspan="6" class="lb-empty">No runs logged yet — finish a shift and enter your name!</td></tr>`;
+          return;
+        }
+
+        const kartLabels = { yellow: 'YELLOW', red: 'RED', silver: 'SILVER' };
+        lbBody.innerHTML = filtered.map((entry, idx) => {
+          const rank = idx + 1;
+          const rankCls = rank === 1 ? 'lb-rank-1' : rank === 2 ? 'lb-rank-2' : rank === 3 ? 'lb-rank-3' : '';
+          const rowCls = entry.id && entry.id === lbHighlightId ? 'lb-row-highlight' : '';
+          const kartKey = kartLabels[entry.kart] ? entry.kart : 'yellow';
+          return `<tr class="${rowCls}">
+            <td class="${rankCls}">#${rank}</td>
+            <td>${escapeHtml(entry.name || 'LOCKMASTER')}</td>
+            <td><span class="lb-kart-pill ${kartKey}">${kartLabels[kartKey]}</span></td>
+            <td>${Number(entry.runs) || 0}</td>
+            <td>${entry.clean ? '★ YES' : '—'}</td>
+            <td style="color:#fcd34d;font-weight:900;">${Number(entry.score || 0).toLocaleString()}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      function prepareScoreSubmission(score, runs, kart, clean) {
+        if (!lbSubmitBox || !lbNameInput || !btnLbSubmit) return;
+        if (score <= 0 && runs <= 0) {
+          lbSubmitBox.classList.add('hidden');
+          pendingScoreSubmission = null;
+          return;
+        }
+        pendingScoreSubmission = { score, runs, kart, clean };
+        try {
+          const savedName = localStorage.getItem(DRIVER_NAME_KEY);
+          if (savedName && !lbNameInput.value) lbNameInput.value = savedName;
+        } catch (e) {}
+        btnLbSubmit.disabled = false;
+        btnLbSubmit.textContent = '[ SAVE ]';
+        if (lbSubmitMsg) lbSubmitMsg.classList.add('hidden');
+        lbSubmitBox.classList.remove('hidden');
+      }
+
+      async function handleScoreSubmit() {
+        if (!pendingScoreSubmission || !lbNameInput) return;
+        const res = await SuiteLeaderboard.submit('cart', {
+          name: lbNameInput.value,
+          score: pendingScoreSubmission.score,
+          runs: pendingScoreSubmission.runs,
+          kart: pendingScoreSubmission.kart,
+          clean: pendingScoreSubmission.clean,
+          detail: `${pendingScoreSubmission.runs} runs`
+        });
+        if (!res.ok) {
+          if (lbSubmitMsg) {
+            lbSubmitMsg.style.color = '#f87171';
+            lbSubmitMsg.textContent = res.message || 'Could not save score.';
+            lbSubmitMsg.classList.remove('hidden');
+          }
+          return;
+        }
+        lbNameInput.value = res.entry.name;
+        lbEntries = res.entries;
+        lbHighlightId = res.entry.id;
+        pendingScoreSubmission = null;
+        if (lbSource) lbSource.textContent = res.shared ? '(ONLINE · SHARED)' : '(LOCAL · READY FOR CLOUD)';
+
+        renderLeaderboard();
+        btnLbSubmit.disabled = true;
+        btnLbSubmit.textContent = '[ SAVED ✓ ]';
+        if (lbSubmitMsg) {
+          lbSubmitMsg.style.color = '#4ade80';
+          lbSubmitMsg.textContent = res.rank > 0
+            ? `SAVED AS ${res.entry.name} — RANK #${res.rank} OVERALL!`
+            : `SAVED AS ${res.entry.name}!`;
+          lbSubmitMsg.classList.remove('hidden');
+        }
       }
 
       function finishShift() {
@@ -3083,6 +4201,7 @@
           (cleanBonus > 0 ? `<strong style="color:#4ade80;">CLEAN RUN BONUS (0 FLATS): +1,000!</strong><br>` : `Blown Tires: <strong>${blown}</strong><br>`) +
           `Final Score: <strong>${total.toLocaleString()}</strong>`;
         btnStart.textContent = '[ START NEW SHIFT ]';
+        prepareScoreSubmission(total, g.runsCompleted, selectedKart, blown === 0);
         overlay.classList.remove('hidden');
       }
 
@@ -3110,6 +4229,7 @@
             `You blew all 4 tires in <strong>${LOCKMASTER_CONFIG.karts[selectedKart].name}</strong>!<br>` +
             `Runs Completed: <strong>${g.runsCompleted}</strong> · Score: <strong>${Math.floor(g.score).toLocaleString()}</strong>`;
           btnStart.textContent = '[ NEW CART / TRY AGAIN ]';
+          prepareScoreSubmission(Math.floor(g.score), g.runsCompleted, selectedKart, false);
           overlay.classList.remove('hidden');
         }
       }
@@ -3148,15 +4268,33 @@
         let fwd = c.vx * fx + c.vy * fy;
         let lat = c.vx * rx + c.vy * ry;
 
-        if (input.accel) fwd += spec.accel * dt;
+        const wantAccel = input.accel || (autoGas && !input.brake);
+        if (wantAccel) fwd += spec.accel * dt;
         else if (input.brake) fwd -= spec.brake * dt;
         else fwd *= Math.pow(0.35, dt);
 
         fwd = Math.max(-110, Math.min(spec.maxSpeed * speedFactor, fwd));
 
-        const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-        const spdRatio = Math.min(1, Math.abs(fwd) / 85);
-        const dir = fwd >= -5 ? 1 : -1;
+        let steer = 0;
+        let usingStick = false;
+        if (steerMode === 'stick' && stick.active && stick.mag > 0.14) {
+          usingStick = true;
+          let diff = stick.angle - c.angle;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          steer = Math.max(-1, Math.min(1, diff / 0.55)) * Math.min(1, stick.mag * 1.15);
+          steerSmooth = steer;
+        } else {
+          const rawSteer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+          steerSmooth += (rawSteer - steerSmooth) * Math.min(1, dt * 11);
+          if (Math.abs(steerSmooth) < 0.02 && rawSteer === 0) steerSmooth = 0;
+          steer = steerSmooth;
+        }
+
+        const spdRatio = usingStick
+          ? Math.max(wantAccel ? 0.52 : 0.25, Math.min(1, Math.abs(fwd) / 78))
+          : Math.min(1, Math.abs(fwd) / 85);
+        const dir = usingStick ? 1 : (fwd >= -5 ? 1 : -1);
         let turn = steer * spec.turnRate * spdRatio * dir + pullBias * spdRatio;
 
         if (spec.fishtail > 0 && Math.abs(fwd) > 80) {
@@ -3168,7 +4306,22 @@
           c.angle += turn * dt;
         }
 
-        const grip = c.onSnow ? spec.snowGrip : spec.dryGrip;
+        // Cross-tab Drip Pan oil-slick RNG sabotage when Stage 2+ spill is ignored!
+        const spillStage = typeof DripPanPage !== 'undefined' && DripPanPage.getSpillStage ? DripPanPage.getSpillStage() : 0;
+        if (spillStage >= 2) {
+          if (typeof g.oilGustT !== 'number') { g.oilGustT = 2 + Math.random() * 4; g.oilGustOn = false; }
+          g.oilGustT -= dt;
+          if (g.oilGustT <= 0) {
+            g.oilGustOn = !g.oilGustOn;
+            g.oilGustT = g.oilGustOn ? (2.5 + Math.random() * 2.5) : (3 + Math.random() * 4);
+            if (g.oilGustOn) popup('⚠️ DRIP PAN OIL SLICK!', c.x, c.y - 26, '#f87171');
+          }
+        } else {
+          g.oilGustOn = false;
+        }
+
+        const baseGrip = c.onSnow ? spec.snowGrip : spec.dryGrip;
+        const grip = g.oilGustOn ? baseGrip * 0.52 : baseGrip;
         lat *= Math.max(0, 1 - grip * dt);
 
         c.vx = fx * fwd + rx * lat;
@@ -3216,17 +4369,35 @@
         const targetCam = Math.max(0, Math.min(COURSE_LEN - canvas.width, c.x - canvas.width * 0.42));
         g.cameraX += (targetCam - g.cameraX) * Math.min(1, dt * 8);
 
-        // Collisions
+        // Collisions (light curb/rail scrapes bounce with sparks; hard impacts blow tires!)
         const seg = g.segments.find(s => c.x >= s.x && c.x < s.x + s.w);
         if (seg) {
-          if (c.y < seg.deckTop + 14) { c.y = seg.deckTop + 14; c.vy = Math.abs(c.vy) * 0.4 + 30; popTire('left'); }
-          else if (c.y > seg.deckBot - 14) { c.y = seg.deckBot - 14; c.vy = -Math.abs(c.vy) * 0.4 - 30; popTire('right'); }
+          if (c.y < seg.deckTop + 14) {
+            const impact = Math.abs(c.vy);
+            c.y = seg.deckTop + 14; c.vy = impact * 0.4 + 26;
+            if (impact >= 72) popTire('left');
+            else { c.vx *= 0.92; spawnCartParticles(c.x, c.y - 10, 4, '#fcd34d', 60, 0.22); }
+          } else if (c.y > seg.deckBot - 14) {
+            const impact = Math.abs(c.vy);
+            c.y = seg.deckBot - 14; c.vy = -impact * 0.4 - 26;
+            if (impact >= 72) popTire('right');
+            else { c.vx *= 0.92; spawnCartParticles(c.x, c.y + 10, 4, '#fcd34d', 60, 0.22); }
+          }
 
           if (seg.type === 'vblock' && c.x >= seg.gapStart && c.x <= seg.gapEnd) {
             const f = (c.x - seg.gapStart) / (seg.gapEnd - seg.gapStart);
             const cy = seg.bridgeYStart + (seg.bridgeYEnd - seg.bridgeYStart) * f;
-            if (c.y < cy - seg.bridgeHalfW + 12) { c.y = cy - seg.bridgeHalfW + 12; c.vy = Math.abs(c.vy) * 0.5 + 35; popTire('left'); }
-            else if (c.y > cy + seg.bridgeHalfW - 12) { c.y = cy + seg.bridgeHalfW - 12; c.vy = -Math.abs(c.vy) * 0.5 - 35; popTire('right'); }
+            if (c.y < cy - seg.bridgeHalfW + 12) {
+              const impact = Math.abs(c.vy);
+              c.y = cy - seg.bridgeHalfW + 12; c.vy = impact * 0.45 + 30;
+              if (impact >= 68) popTire('left');
+              else { c.vx *= 0.9; spawnCartParticles(c.x, c.y - 10, 5, '#fcd34d', 70, 0.24); }
+            } else if (c.y > cy + seg.bridgeHalfW - 12) {
+              const impact = Math.abs(c.vy);
+              c.y = cy + seg.bridgeHalfW - 12; c.vy = -impact * 0.45 - 30;
+              if (impact >= 68) popTire('right');
+              else { c.vx *= 0.9; spawnCartParticles(c.x, c.y + 10, 5, '#fcd34d', 70, 0.24); }
+            }
           }
 
           for (const h of seg.hazards) {
@@ -3474,14 +4645,123 @@
         if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = false;
       });
 
+      // Multi-touch pointer-captured pedals & L/R buttons (thumb drift never drops input!)
       document.querySelectorAll('[data-cart-input]').forEach(btn => {
         const k = btn.getAttribute('data-cart-input');
-        const down = e => { e.preventDefault(); input[k] = true; btn.classList.add('pressed'); };
-        const up = e => { e.preventDefault(); input[k] = false; btn.classList.remove('pressed'); };
+        const down = e => {
+          e.preventDefault();
+          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+          activePointers[k].add(e.pointerId);
+          input[k] = true;
+          btn.classList.add('pressed');
+        };
+        const up = e => {
+          e.preventDefault();
+          activePointers[k].delete(e.pointerId);
+          if (activePointers[k].size === 0) {
+            input[k] = false;
+            btn.classList.remove('pressed');
+          }
+        };
         btn.addEventListener('pointerdown', down);
         btn.addEventListener('pointerup', up);
-        btn.addEventListener('pointerleave', up);
         btn.addEventListener('pointercancel', up);
+        btn.addEventListener('lostpointercapture', up);
+        btn.addEventListener('contextmenu', e => e.preventDefault());
+      });
+
+      // Virtual Analog Direct-Heading Thumbstick
+      function resetStick() {
+        stick.active = false;
+        stick.pointerId = null;
+        stick.dx = 0; stick.dy = 0; stick.mag = 0;
+        if (stickEl) stickEl.classList.remove('active');
+        if (stickKnob) stickKnob.style.transform = 'translate3d(0px, 0px, 0px)';
+      }
+
+      function updateStickFromEvent(e) {
+        if (!stickEl) return;
+        const rect = stickEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.34;
+        const rawX = e.clientX - cx;
+        const rawY = e.clientY - cy;
+        const dist = Math.hypot(rawX, rawY);
+        const clamped = Math.min(dist, maxR);
+        const ang = Math.atan2(rawY, rawX);
+        const px = dist > 0.001 ? Math.cos(ang) * clamped : 0;
+        const py = dist > 0.001 ? Math.sin(ang) * clamped : 0;
+        stick.dx = px / maxR;
+        stick.dy = py / maxR;
+        stick.mag = Math.min(1, dist / maxR);
+        stick.angle = ang;
+        if (stickKnob) stickKnob.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0px)`;
+      }
+
+      if (stickEl) {
+        stickEl.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (stick.pointerId !== null) return;
+          stick.pointerId = e.pointerId;
+          stick.active = true;
+          stickEl.classList.add('active');
+          try { stickEl.setPointerCapture(e.pointerId); } catch (err) {}
+          updateStickFromEvent(e);
+        });
+        stickEl.addEventListener('pointermove', e => {
+          if (!stick.active || e.pointerId !== stick.pointerId) return;
+          e.preventDefault();
+          updateStickFromEvent(e);
+        });
+        const releaseStick = e => {
+          if (e.pointerId !== stick.pointerId) return;
+          e.preventDefault();
+          resetStick();
+        };
+        stickEl.addEventListener('pointerup', releaseStick);
+        stickEl.addEventListener('pointercancel', releaseStick);
+        stickEl.addEventListener('lostpointercapture', releaseStick);
+        stickEl.addEventListener('contextmenu', e => e.preventDefault());
+      }
+
+      if (btnAutoGas) {
+        btnAutoGas.addEventListener('click', () => {
+          autoGas = !autoGas;
+          btnAutoGas.classList.toggle('active', autoGas);
+          btnAutoGas.setAttribute('aria-pressed', String(autoGas));
+          btnAutoGas.textContent = autoGas ? 'AUTO-GAS: ON' : 'AUTO-GAS: OFF';
+        });
+      }
+
+      if (btnSteerMode) {
+        btnSteerMode.addEventListener('click', () => {
+          steerMode = steerMode === 'stick' ? 'lr' : 'stick';
+          resetStick();
+          if (stickEl) stickEl.classList.toggle('hidden', steerMode !== 'stick');
+          if (lrPadEl) lrPadEl.classList.toggle('hidden', steerMode !== 'lr');
+          btnSteerMode.textContent = steerMode === 'stick' ? 'STEER: STICK' : 'STEER: L·R';
+        });
+      }
+
+      if (btnJumpLb && lbPanel) {
+        btnJumpLb.addEventListener('click', () => {
+          lbPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+
+      if (btnLbSubmit) btnLbSubmit.addEventListener('click', handleScoreSubmit);
+      if (lbNameInput) {
+        lbNameInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); handleScoreSubmit(); }
+        });
+      }
+      document.querySelectorAll('[data-lb-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          lbFilter = btn.getAttribute('data-lb-filter') || 'all';
+          document.querySelectorAll('[data-lb-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          renderLeaderboard();
+        });
       });
 
       document.querySelectorAll('.kart-btn').forEach(b => b.addEventListener('click', () => selectKart(b.getAttribute('data-kart'))));
@@ -3489,6 +4769,7 @@
 
       buildCourse();
       updateTireHUD();
+      refreshLeaderboard();
 
       function loop(now) {
         const dt = Math.min(0.08, (now - lastTs) / 1000);
@@ -3501,7 +4782,11 @@
       return {
         setActive(f) {
           activePage = !!f; lastTs = performance.now();
-          if (!activePage) input.left = input.right = input.accel = input.brake = false;
+          if (!activePage) {
+            input.left = input.right = input.accel = input.brake = false;
+            Object.values(activePointers).forEach(s => s.clear());
+            resetStick();
+          }
         }
       };
     })();
@@ -3570,14 +4855,30 @@
       let emailOpen = false;
       let nextEmailIn = 1.6;
 
+      const btnMeetingLog = document.getElementById('btn-meeting-log-score');
+      if (btnMeetingLog) {
+        btnMeetingLog.addEventListener('click', () => {
+          SuiteLeaderboard.promptAndSubmit(
+            'meeting',
+            bestStreak,
+            `${bestStreak} emails dodged`,
+            'Meeting Avoided Streak'
+          );
+        });
+      }
+
       function updateStreakUI() {
         elStreak.textContent = String(avoidedStreak);
         elBest.textContent = String(bestStreak);
+        if (btnMeetingLog) btnMeetingLog.textContent = `🏆 LOG STREAK (${bestStreak})`;
       }
 
       function spawnEmail() {
         if (inCall) return;
-        const pick = EMAILS[Math.floor(Math.random() * EMAILS.length)];
+        const spillStage = typeof DripPanPage !== 'undefined' && DripPanPage.getSpillStage ? DripPanPage.getSpillStage() : 0;
+        const pick = (spillStage >= 2 && Math.random() < 0.55)
+          ? { from: 'DISTRICT SAFETY (SPILL!)', subj: 'URGENT: Drip Pan oil on floor — Call NOW!' }
+          : EMAILS[Math.floor(Math.random() * EMAILS.length)];
         emailFrom.textContent = `FROM: ${pick.from}`;
         emailSubj.textContent = pick.subj;
         // Randomly swap Red X and Green Check positions so muscle memory tricks you!
@@ -3593,7 +4894,10 @@
       function dismissEmail() {
         emailToast.classList.add('hidden');
         emailOpen = false;
-        nextEmailIn = 2.2 + Math.random() * 1.8;
+        const spillStage = typeof DripPanPage !== 'undefined' && DripPanPage.getSpillStage ? DripPanPage.getSpillStage() : 0;
+        nextEmailIn = spillStage >= 2
+          ? (1.1 + Math.random() * 1.4)
+          : (1.8 + Math.random() * 2.4);
       }
 
       btnEmailX.addEventListener('click', (e) => {
