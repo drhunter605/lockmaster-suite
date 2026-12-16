@@ -32,11 +32,8 @@
   ];
 
   const QUIPS_CRASH = [
-    '💥 UMBILICAL SNAGGED ON THE MITER SILL! "PULL ME UP!"',
-    '💥 HEADBUTTED A 90-LB RIVER CATFISH! SAFETY STAND-DOWN!',
-    '💥 TOP-SIDE FORGOT TO CHECK THE AIR MANIFOLD!',
-    '💥 TANGLED IN A LOST FISHING LINE & ZEBRA MUSSELS!',
-    '💥 HELMET CLANGED THE TAINTER VALVE — "ASK PETE FOR A NEW FACEPLATE!"'
+    '🧐 JAY: "You\'re out of travel, so you don\'t get paid. No flashlight or travel for you!"',
+    '🧐 JAY: "No flashlight or travel for you! You\'re out of travel, so you don\'t get paid."'
   ];
 
   let active = false;
@@ -564,8 +561,8 @@
     ctx.fillText(String(score), W / 2, 46);
 
     // Overlays
-    if (state === 'ready' || state === 'over') {
-      ctx.fillStyle = 'rgba(6, 12, 18, 0.72)';
+    if (state === 'ready') {
+      ctx.fillStyle = 'rgba(6, 12, 18, 0.76)';
       ctx.fillRect(W / 2 - 220, H / 2 - 74, 440, 148);
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2;
@@ -573,20 +570,155 @@
 
       ctx.fillStyle = '#fcd34d';
       ctx.font = '900 22px monospace';
-      ctx.fillText(state === 'ready' ? '🤿 FLAPPY DIVER — DIVE TEAM' : '🚨 DIVE ABORTED!', W / 2, H / 2 - 34);
+      ctx.textAlign = 'center';
+      ctx.fillText('🤿 FLAPPY DIVER — DIVE TEAM', W / 2, H / 2 - 34);
 
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '700 13px sans-serif';
-      if (state === 'ready') {
-        ctx.fillText('Navigate the zero-visibility lock chamber!', W / 2, H / 2 - 4);
-        ctx.fillText('Tap Canvas / Press SPACE to kick up.', W / 2, H / 2 + 18);
-      } else {
-        ctx.fillText(`GATES CLEARED: ${score}  ·  BEST: ${best}`, W / 2, H / 2 - 4);
-        ctx.fillText('Tap Canvas / Press SPACE to Dive Again', W / 2, H / 2 + 20);
-      }
+      ctx.fillText('Navigate the zero-visibility lock chamber!', W / 2, H / 2 - 4);
+      ctx.fillText('Tap Canvas / Press SPACE to kick up.', W / 2, H / 2 + 18);
+
       ctx.fillStyle = '#4ade80';
       ctx.font = '800 12px monospace';
       ctx.fillText('USACE INLAND DIVE UNIT — NO VISIBILITY, NO PROBLEM', W / 2, H / 2 + 52);
+    } else if (state === 'over') {
+      // Dark modal card with Monopoly-monocle JAY popping up!
+      const bx = W / 2 - 260;
+      const by = H / 2 - 112;
+      const bw = 520;
+      const bh = 224;
+      ctx.fillStyle = 'rgba(8, 13, 22, 0.92)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      // --- Draw JAY (generic deadpan white office guy + Monopoly-style monocle!) ---
+      const jx = bx + 84;
+      const jy = by + 128;
+      ctx.save();
+      ctx.translate(jx, jy);
+      // Light blue office polo shirt + collar
+      ctx.fillStyle = '#60a5fa';
+      ctx.beginPath();
+      ctx.roundRect(-38, 18, 76, 68, 12);
+      ctx.fill();
+      ctx.fillStyle = '#eff6ff';
+      ctx.beginPath();
+      ctx.moveTo(-14, 18); ctx.lineTo(0, 32); ctx.lineTo(14, 18);
+      ctx.closePath();
+      ctx.fill();
+      // Name badge "JAY"
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(8, 38, 24, 13);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 8px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('JAY', 20, 47);
+
+      // Neck & head (generic white office guy)
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(-10, 6, 20, 16);
+      ctx.beginPath();
+      ctx.arc(0, -16, 30, 0, Math.PI * 2);
+      ctx.fill();
+      // Plain side-parted short brown hair
+      ctx.fillStyle = '#6b4423';
+      ctx.beginPath();
+      ctx.arc(0, -24, 30, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.fill();
+      ctx.fillRect(-28, -42, 56, 12);
+
+      // Left eye (deadpan)
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-11, -18, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-18, -26); ctx.lineTo(-4, -24);
+      ctx.stroke();
+
+      // Right eye WITH MONOPOLY-GUY GOLD MONOCLE + CHAIN!
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(11, -18, 3, 0, Math.PI * 2);
+      ctx.fill();
+      // Tinted glass lens
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+      ctx.beginPath();
+      ctx.arc(11, -18, 11, 0, Math.PI * 2);
+      ctx.fill();
+      // Gleaming gold rim
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(11, -18, 11, 0, Math.PI * 2);
+      ctx.stroke();
+      // Lens shine
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(11, -18, 7, -2.4, -1.6);
+      ctx.stroke();
+      // Hanging gold monocle chain
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(22, -16);
+      ctx.quadraticCurveTo(30, 4, 22, 26);
+      ctx.stroke();
+
+      // Deadpan flat mouth
+      ctx.strokeStyle = '#7c2d12';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-9, -2); ctx.lineTo(9, -3);
+      ctx.stroke();
+      ctx.restore();
+
+      // Speech Bubble from Jay
+      const sx = bx + 150;
+      const sy = by + 22;
+      const sw = 352;
+      const sh = 104;
+      ctx.fillStyle = '#fefce8';
+      ctx.beginPath();
+      ctx.roundRect(sx, sy, sw, sh, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      // Speech tail pointing to Jay
+      ctx.fillStyle = '#fefce8';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + 52);
+      ctx.lineTo(sx - 18, sy + 64);
+      ctx.lineTo(sx, sy + 74);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#991b1b';
+      ctx.font = '900 13px monospace';
+      ctx.fillText('🧐 JAY (TRAVEL & BUDGET):', sx + sw / 2, sy + 24);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 14.5px sans-serif';
+      ctx.fillText('"You\'re out of travel,', sx + sw / 2, sy + 48);
+      ctx.fillText('so you don\'t get paid."', sx + sw / 2, sy + 68);
+      ctx.fillStyle = '#b45309';
+      ctx.font = '900 13px monospace';
+      ctx.fillText('"No flashlight or travel for you!"', sx + sw / 2, sy + 91);
+
+      // Score + Restart footer
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = '900 15px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`GATES: ${score}  ·  BEST: ${best}`, sx + sw / 2, by + 162);
+      ctx.fillStyle = '#4ade80';
+      ctx.font = '800 12px monospace';
+      ctx.fillText('TAP / SPACE TO DIVE AGAIN (UNPAID)', sx + sw / 2, by + 190);
     }
   }
 
