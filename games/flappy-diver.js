@@ -32,8 +32,8 @@
   ];
 
   const QUIPS_CRASH = [
-    '🧐 J: "You\'re out of travel, so you don\'t get paid. No flashlight or travel for you!"',
-    '🧐 J: "No flashlight or travel for you! You\'re out of travel, so you don\'t get paid."'
+    '🧐 J or Joe?: "You\'re out of travel, so you don\'t get paid. No flashlight or travel for you!"',
+    '🧐 J or Joe?: "No flashlight or travel for you! You\'re out of travel, so you don\'t get paid."'
   ];
 
   let active = false;
@@ -608,13 +608,13 @@
       ctx.moveTo(-14, 18); ctx.lineTo(0, 32); ctx.lineTo(14, 18);
       ctx.closePath();
       ctx.fill();
-      // Name badge "J"
+      // Name badge "J/JOE?"
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(10, 38, 20, 13);
+      ctx.fillRect(3, 38, 32, 13);
       ctx.fillStyle = '#0f172a';
-      ctx.font = '900 9px monospace';
+      ctx.font = '900 7.5px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('J', 20, 47);
+      ctx.fillText('J/JOE?', 19, 47);
 
       // Neck & head (generic white office guy)
       ctx.fillStyle = '#fed7aa';
@@ -702,7 +702,7 @@
       ctx.textAlign = 'center';
       ctx.fillStyle = '#991b1b';
       ctx.font = '900 13px monospace';
-      ctx.fillText('🧐 J (TRAVEL & BUDGET):', sx + sw / 2, sy + 24);
+      ctx.fillText('🧐 J or Joe? (TRAVEL & BUDGET):', sx + sw / 2, sy + 24);
       ctx.fillStyle = '#0f172a';
       ctx.font = '900 14.5px sans-serif';
       ctx.fillText('"You\'re out of travel,', sx + sw / 2, sy + 48);
