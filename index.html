@@ -1619,6 +1619,35 @@
       min-height: 30px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rival-pill {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #7dd3fc;
+      background: rgba(14, 116, 144, 0.25);
+      border: 1px solid #0284c7;
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      margin-left: auto;
+    }
+    .rival-pill.passed {
+      color: #052e16;
+      background: #4ade80;
+      border-color: #86efac;
+    }
+    .btn-log-pulse {
+      animation: logPulse 0.9s ease-in-out infinite alternate;
+      background: linear-gradient(180deg, #22c55e, #15803d) !important;
+      color: #052e16 !important;
+      border-color: #86efac !important;
+    }
+    @keyframes logPulse {
+      from { transform: scale(1); box-shadow: 0 0 6px rgba(74, 222, 128, 0.5); }
+      to { transform: scale(1.05); box-shadow: 0 0 16px rgba(74, 222, 128, 0.9); }
     }
     .arcade-stage-wrap {
       position: relative;
@@ -1948,7 +1977,8 @@
           <button id="btn-close-suite-lb" class="suite-modal-close" type="button">✖</button>
         </div>
         <div class="suite-lb-tabs" role="tablist">
-          <button class="suite-lb-tab active" data-suite-lb="cart" type="button">4. CART SIM</button>
+          <button class="suite-lb-tab active" data-suite-lb="overall" type="button">👑 OVERALL MVP</button>
+          <button class="suite-lb-tab" data-suite-lb="cart" type="button">4. CART SIM</button>
           <button class="suite-lb-tab" data-suite-lb="boxing" type="button">3. BOXING</button>
           <button class="suite-lb-tab" data-suite-lb="drip-pan" type="button">2. DRIP PAN</button>
           <button class="suite-lb-tab" data-suite-lb="meeting" type="button">5. MEETING</button>
@@ -2442,7 +2472,7 @@
               <div class="hud-readout"><span class="hud-lbl">SCORE:</span> <span id="whack-score" class="hud-val gold">0</span></div>
               <div class="hud-readout"><span class="hud-lbl">BEST:</span> <span id="whack-best" class="hud-val">0</span></div>
               <div class="hud-readout"><span class="hud-lbl">COMBO:</span> <span id="whack-combo" class="hud-val" style="color:#4ade80;">1x</span></div>
-              <div class="hud-readout"><span class="hud-lbl">TIME:</span> <span id="whack-time" class="hud-val mono">45s</span></div>
+              <div class="hud-readout"><span class="hud-lbl">INTEGRITY:</span> <span id="whack-time" class="hud-val mono" style="color:#4ade80;">100%</span></div>
             </div>
             <div class="arcade-hud-right">
               <button id="btn-whack-start" class="btn-industrial btn-gold btn-sm" type="button">🔧 START SHIFT</button>
@@ -2531,6 +2561,7 @@
             <button class="arcade-pad-btn" data-packer-act="right" type="button">▶</button>
             <button class="arcade-pad-btn" data-packer-act="rotate" type="button">↻ ROT</button>
             <button class="arcade-pad-btn fire" data-packer-act="drop" type="button">⬇ DROP</button>
+            <button id="btn-packer-flush" class="arcade-pad-btn hidden" style="background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;" type="button">🌊 FLUSH (0)</button>
           </div>
         </div>
       </section>
@@ -2561,6 +2592,7 @@
           </div>
           <div class="arcade-controls">
             <button id="btn-ret-lean" class="arcade-pad-btn fire" type="button">🪓 LEAN ON SHOVEL (+SICK LEAVE)</button>
+            <button id="btn-ret-prestige" class="arcade-pad-btn hidden" style="background:linear-gradient(180deg,#7c3aed,#5b21b6);border-color:#c4b5fd;" type="button">✍️ SIGN 6-MO EXTENSION (2×)</button>
             <button id="btn-ret-dodge" class="arcade-pad-btn hidden" style="background:linear-gradient(180deg,#dc2626,#991b1b);border-color:#fca5a5;" type="button">🚨 DODGE COMPUTER TRAINING! (+BONUS)</button>
           </div>
         </div>
@@ -3185,13 +3217,88 @@
         }).join('');
       }
 
-      async function openModal(game = 'cart', hlId = null) {
+      const ALL_GAMES = [
+        'lockmaster', 'drip-pan', 'boxing', 'cart', 'meeting',
+        'diver', 'frogger', 'whack', 'invaders', 'packer',
+        'retiring', 'nightshift'
+      ];
+
+      async function fetchOverall() {
+        const results = await Promise.all(ALL_GAMES.map(g => fetchGame(g)));
+        const byOp = new Map();
+        const rankPts = [100, 75, 60, 50, 42, 35, 28, 22, 16, 10];
+        results.forEach((res) => {
+          const seenInGame = new Set();
+          (res.entries || []).forEach(e => {
+            const op = sanitizeName(e.name);
+            if (seenInGame.has(op)) return;
+            const pos = seenInGame.size;
+            seenInGame.add(op);
+            if (pos >= rankPts.length) return;
+            if (!byOp.has(op)) byOp.set(op, { name: op, score: 0, games: 0, crowns: 0 });
+            const rec = byOp.get(op);
+            rec.score += rankPts[pos];
+            rec.games += 1;
+            if (pos === 0) rec.crowns += 1;
+          });
+        });
+        const list = Array.from(byOp.values())
+          .sort((a, b) => (b.score - a.score) || (b.crowns - a.crowns) || (b.games - a.games))
+          .map(r => ({
+            name: r.name,
+            score: r.score,
+            detail: `${r.games} games${r.crowns ? ` · ${r.crowns} 👑` : ''}`
+          }));
+        cache.overall = list;
+        return { entries: list, shared: isOnlineShared };
+      }
+
+      function getNextRival(game, currentScore) {
+        const list = cache[game] || [];
+        if (!list.length) return null;
+        for (let i = list.length - 1; i >= 0; i--) {
+          if ((Number(list[i].score) || 0) > currentScore) {
+            return { rank: i + 1, name: list[i].name || 'OPERATOR', score: Number(list[i].score) || 0 };
+          }
+        }
+        return { rank: 0, name: 'TOP DOG 👑', score: Number(list[0].score) || 0, isFirst: true };
+      }
+
+      function updateRivalBadge(game, currentScore, logBtnEl, tickerEl) {
+        if (!tickerEl) return;
+        let pill = tickerEl.querySelector('.rival-pill');
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.className = 'rival-pill';
+          tickerEl.appendChild(pill);
+        }
+        const rival = getNextRival(game, currentScore);
+        if (!rival) {
+          pill.className = 'rival-pill';
+          pill.textContent = currentScore > 0 ? '👑 #1 OPEN!' : '🏆 SET #1 SCORE';
+          if (logBtnEl) logBtnEl.classList.toggle('btn-log-pulse', currentScore > 0);
+          return;
+        }
+        if (rival.isFirst) {
+          pill.className = 'rival-pill passed';
+          pill.textContent = '👑 #1 LEADER!';
+        } else {
+          pill.className = 'rival-pill';
+          pill.textContent = `🎯 #${rival.rank} ${rival.name}: ${rival.score.toLocaleString()}`;
+        }
+        if (logBtnEl) {
+          logBtnEl.classList.toggle('btn-log-pulse', currentScore > 0 && (rival.isFirst || currentScore >= rival.score));
+        }
+      }
+
+      async function openModal(game = 'overall', hlId = null) {
         activeGame = game;
         highlightId = hlId;
         if (nameInput) nameInput.value = getSavedName();
         tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-suite-lb') === activeGame));
         if (modal) modal.classList.remove('hidden');
-        await fetchGame(activeGame);
+        if (activeGame === 'overall') await fetchOverall();
+        else await fetchGame(activeGame);
         renderModalTable();
       }
 
@@ -3212,18 +3319,20 @@
         if (nameInput) setSavedName(nameInput.value);
       });
       if (btnRefresh) btnRefresh.addEventListener('click', async () => {
-        await fetchGame(activeGame);
+        if (activeGame === 'overall') await fetchOverall();
+        else await fetchGame(activeGame);
         renderModalTable();
       });
       tabs.forEach(t => t.addEventListener('click', async () => {
-        activeGame = t.getAttribute('data-suite-lb') || 'cart';
+        activeGame = t.getAttribute('data-suite-lb') || 'overall';
         highlightId = null;
         tabs.forEach(b => b.classList.toggle('active', b === t));
-        await fetchGame(activeGame);
+        if (activeGame === 'overall') await fetchOverall();
+        else await fetchGame(activeGame);
         renderModalTable();
       }));
 
-      return { getSavedName, setSavedName, fetchGame, submit, promptAndSubmit, openModal, escapeHtml };
+      return { getSavedName, setSavedName, fetchGame, fetchOverall, submit, promptAndSubmit, openModal, escapeHtml, getNextRival, updateRivalBadge };
     })();
 
     /* ==========================================================================

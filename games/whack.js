@@ -1,7 +1,8 @@
 /* ==========================================================================
-   PAGE 8: WHACK-A-WORK-ORDER — MAINTENANCE WHACK-A-MOLE PARODY
-   45-second shift! Smack Hydraulic Leaks, Tripped Breakers, FEMS Tickets,
-   and Golden Pig Mats — DO NOT smack the Safety Inspector or Lockmaster's Coffee!
+   PAGE 8: WHACK-A-WORK-ORDER — ENDLESS MAINTENANCE SHIFT
+   No 45s cap! Survive endlessly as long as Station Integrity stays above 0%!
+   5 escalating shift phases (Morning Coffee 1x -> Overtime Meltdown 5x),
+   Golden Pig Mats restore Integrity, and Live Rival HUD tracks your rank!
    ========================================================================== */
 (function () {
   const grid = document.getElementById('whack-grid');
@@ -11,7 +12,7 @@
   const scoreEl = document.getElementById('whack-score');
   const bestEl = document.getElementById('whack-best');
   const comboEl = document.getElementById('whack-combo');
-  const timeEl = document.getElementById('whack-time');
+  const integrityEl = document.getElementById('whack-time');
   const tickerEl = document.getElementById('whack-ticker');
   const btnStart = document.getElementById('btn-whack-start');
   const btnLog = document.getElementById('btn-whack-log');
@@ -20,13 +21,21 @@
   let best = Number(localStorage.getItem(BEST_KEY) || 0);
   if (bestEl) bestEl.textContent = String(best);
 
+  const PHASES = [
+    { min: 0,     mult: 1, name: 'MORNING COFFEE',      stay: 1280, delay: 740 },
+    { min: 1500,  mult: 2, name: 'HOLIDAY WEEKEND',     stay: 1080, delay: 620 },
+    { min: 4500,  mult: 3, name: 'HIGH-WATER FLOOD',    stay: 900,  delay: 520 },
+    { min: 10000, mult: 4, name: 'DISTRICT INSPECTION', stay: 760,  delay: 430 },
+    { min: 20000, mult: 5, name: 'OVERTIME MELTDOWN',   stay: 640,  delay: 350 }
+  ];
+
   const TARGETS = [
-    { kind: 'good', emoji: '🛢️', label: 'HYDRAULIC LEAK', pts: 100, weight: 32, msg: '🔧 Tightened the fitting! (+PTS)' },
-    { kind: 'good', emoji: '⚡', label: 'TRIPPED BREAKER', pts: 150, weight: 26, msg: '⚡ Breaker reset — miter gate alive! (+PTS)' },
-    { kind: 'good', emoji: '📋', label: 'URGENT FEMS', pts: 200, weight: 18, msg: '📋 Marked FEMS ticket "DEFERRED TO MONDAY"! (+PTS)' },
-    { kind: 'gold', emoji: '🧽', label: 'GOLD PIG MAT', pts: 350, timeBonus: 3, weight: 8, msg: '✨ GOLDEN PIG MAT! +3s SHIFT TIME! (+PTS)' },
-    { kind: 'bad', emoji: '🦺', label: 'SAFETY GUY!', pts: -200, weight: 10, msg: '🚨 YOU BONKED THE SAFETY INSPECTOR! OSHA WRITE-UP! (-200)' },
-    { kind: 'bad', emoji: '☕', label: 'BOSS COFFEE', pts: -150, weight: 6, msg: '☕ SPILLED THE LOCKMASTER\'S COFFEE! "ASK PETE TO MOP IT!" (-150)' }
+    { kind: 'good', emoji: '🛢️', label: 'HYDRAULIC LEAK', pts: 100, weight: 32, msg: '🔧 Tightened fitting! (+PTS)' },
+    { kind: 'good', emoji: '⚡', label: 'TRIPPED BREAKER', pts: 150, weight: 25, msg: '⚡ Breaker reset — gate alive! (+PTS)' },
+    { kind: 'good', emoji: '📋', label: 'URGENT FEMS', pts: 200, weight: 18, msg: '📋 Marked FEMS "DEFERRED TO MONDAY"! (+PTS)' },
+    { kind: 'gold', emoji: '🧽', label: 'GOLD PIG MAT', pts: 350, heal: 18, weight: 9, msg: '✨ GOLDEN PIG MAT! +18% INTEGRITY! (+PTS)' },
+    { kind: 'bad', emoji: '🦺', label: 'SAFETY GUY!', pts: -200, dmg: 22, weight: 10, msg: '🚨 BONKED SAFETY INSPECTOR! OSHA WRITE-UP! (-22% INTEGRITY)' },
+    { kind: 'bad', emoji: '☕', label: 'BOSS COFFEE', pts: -150, dmg: 16, weight: 6, msg: '☕ SPILLED LOCKMASTER COFFEE! "ASK PETE!" (-16% INTEGRITY)' }
   ];
 
   let active = false;
@@ -34,24 +43,57 @@
   let score = 0;
   let lastRunScore = 0;
   let combo = 1;
+  let maxCombo = 1;
   let streak = 0;
-  let timeLeft = 45;
-  let clockInt = null;
+  let integrity = 100;
+  let phaseIdx = 0;
   let spawnTimeout = null;
   const slotState = holes.map(() => ({ target: null, hideTimer: null }));
 
+  function getPhase() {
+    let idx = 0;
+    for (let i = PHASES.length - 1; i >= 0; i--) {
+      if (score >= PHASES[i].min) { idx = i; break; }
+    }
+    return { idx, p: PHASES[idx] };
+  }
+
   function setTicker(msg) {
-    if (tickerEl) tickerEl.textContent = msg;
+    if (!tickerEl) return;
+    let span = tickerEl.querySelector('.ticker-msg');
+    if (!span) {
+      tickerEl.textContent = '';
+      span = document.createElement('span');
+      span.className = 'ticker-msg';
+      tickerEl.appendChild(span);
+    }
+    span.textContent = msg;
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('whack', Math.max(score, lastRunScore), btnLog, tickerEl);
+    }
   }
 
   function updateHud() {
-    if (scoreEl) scoreEl.textContent = String(score);
-    if (comboEl) comboEl.textContent = `${combo}x`;
-    if (timeEl) timeEl.textContent = `${Math.max(0, Math.ceil(timeLeft))}s`;
+    const { idx, p } = getPhase();
+    if (idx > phaseIdx && running) {
+      phaseIdx = idx;
+      setTicker(`🔥 PHASE ${idx + 1}: ${p.name} (${p.mult}× SCORE MULTIPLIER)!`);
+      if (window.AudioEngine) window.AudioEngine.tone(720, 0.14, 'triangle', 0.12, 1280);
+    }
+    if (scoreEl) scoreEl.textContent = score.toLocaleString();
+    if (comboEl) comboEl.textContent = `${combo * p.mult}x`;
+    if (integrityEl) {
+      const pct = Math.max(0, Math.round(integrity));
+      integrityEl.textContent = `${pct}%`;
+      integrityEl.style.color = pct > 50 ? '#4ade80' : (pct > 25 ? '#facc15' : '#f87171');
+    }
     if (score > best) {
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
-      if (bestEl) bestEl.textContent = String(best);
+      if (bestEl) bestEl.textContent = best.toLocaleString();
+    }
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('whack', Math.max(score, lastRunScore), btnLog, tickerEl);
     }
   }
 
@@ -85,8 +127,16 @@
     setTimeout(() => span.remove(), 560);
   }
 
+  function checkIntegrity() {
+    if (integrity <= 0) {
+      integrity = 0;
+      stopShift(true);
+    }
+  }
+
   function popRandom() {
     if (!running) return;
+    const { p } = getPhase();
     const free = [];
     for (let i = 0; i < holes.length; i++) {
       if (!slotState[i].target) free.push(i);
@@ -100,19 +150,20 @@
       el.querySelector('.whack-label').textContent = t.label;
       el.classList.add('popped', t.kind === 'gold' ? 'active-gold' : (t.kind === 'bad' ? 'active-bad' : 'active-good'));
 
-      const stayMs = Math.max(580, 1250 - (45 - timeLeft) * 12) * (t.kind === 'gold' ? 0.78 : 1);
+      const stayMs = p.stay * (t.kind === 'gold' ? 0.8 : 1);
       slotState[idx].hideTimer = setTimeout(() => {
-        if (slotState[idx].target && slotState[idx].target.kind === 'good') {
+        if (slotState[idx].target && slotState[idx].target.kind === 'good' && running) {
           streak = 0;
           combo = 1;
+          integrity -= 9; // missed leak drains station integrity!
           updateHud();
+          checkIntegrity();
         }
         clearHole(idx);
       }, stayMs);
     }
 
-    const nextDelay = Math.max(260, 720 - (45 - timeLeft) * 9);
-    spawnTimeout = setTimeout(popRandom, nextDelay);
+    spawnTimeout = setTimeout(popRandom, p.delay);
   }
 
   function whack(idx) {
@@ -129,41 +180,44 @@
 
     if (t.kind === 'bad') {
       score = Math.max(0, score + t.pts);
+      integrity -= (t.dmg || 18);
       streak = 0;
       combo = 1;
       spawnPopupText(el, `${t.pts}`, '#f87171');
       setTicker(t.msg);
-      if (window.AudioEngine) {
-        window.AudioEngine.tone(150, 0.2, 'sawtooth', 0.14, 70);
-      }
+      if (window.AudioEngine) window.AudioEngine.tone(150, 0.2, 'sawtooth', 0.14, 70);
       if (window.playSuiteVoice) {
         const clipIdx = String(1 + Math.floor(Math.random() * 24)).padStart(2, '0');
         window.playSuiteVoice(`assets/p${clipIdx}.mp3`);
       }
+      updateHud();
+      checkIntegrity();
     } else {
+      const { p } = getPhase();
       streak++;
       combo = Math.min(5, 1 + Math.floor(streak / 4));
-      const gained = t.pts * combo;
+      if (combo * p.mult > maxCombo) maxCombo = combo * p.mult;
+      const gained = t.pts * combo * p.mult;
       score += gained;
-      if (t.timeBonus) timeLeft = Math.min(60, timeLeft + t.timeBonus);
+      if (t.heal) integrity = Math.min(100, integrity + t.heal);
+      else if (streak % 6 === 0) integrity = Math.min(100, integrity + 4);
       spawnPopupText(el, `+${gained}`, t.kind === 'gold' ? '#4ade80' : '#fcd34d');
       setTicker(t.msg.replace('+PTS', `+${gained}`));
       if (window.AudioEngine) {
         window.AudioEngine.tone(t.kind === 'gold' ? 780 : 480, 0.08, 'triangle', 0.12, t.kind === 'gold' ? 1240 : 760);
       }
+      updateHud();
     }
-    updateHud();
   }
 
   function stopShift(finished = false) {
     running = false;
-    if (clockInt) { clearInterval(clockInt); clockInt = null; }
     if (spawnTimeout) { clearTimeout(spawnTimeout); spawnTimeout = null; }
     for (let i = 0; i < holes.length; i++) clearHole(i);
     if (finished) {
       lastRunScore = score;
       updateHud();
-      setTicker(`🏁 SHIFT OVER! Final Maintenance Score: ${score.toLocaleString()} (Best: ${best.toLocaleString()})`);
+      setTicker(`🚨 STATION MELTDOWN! Score: ${score.toLocaleString()} (Best: ${best.toLocaleString()}) — Tap 🏆 LOG SCORE!`);
       if (window.playSuiteVoice) window.playSuiteVoice('assets/nod02.mp3');
     }
   }
@@ -172,27 +226,20 @@
     stopShift(false);
     score = 0;
     combo = 1;
+    maxCombo = 1;
     streak = 0;
-    timeLeft = 45;
+    integrity = 100;
+    phaseIdx = 0;
     running = true;
     updateHud();
-    setTicker('🔧 SHIFT LIVE! Smack leaks, breakers & FEMS tickets — watch out for Safety!');
+    setTicker('🔧 ENDLESS SHIFT! Keep Integrity > 0% — miss leaks & you flood, hit Pig Mats to heal!');
     popRandom();
-    clockInt = setInterval(() => {
-      if (!active) return;
-      timeLeft -= 1;
-      updateHud();
-      if (timeLeft <= 0) stopShift(true);
-    }, 1000);
   }
 
   holes.forEach((h, idx) => {
     h.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (!running) {
-        startShift();
-        return;
-      }
+      if (!running) { startShift(); return; }
       whack(idx);
     });
   });
@@ -208,9 +255,10 @@
 
   if (btnStart) btnStart.addEventListener('click', () => { btnStart.blur(); startShift(); });
   if (btnLog) btnLog.addEventListener('click', () => {
+    btnLog.blur();
     const pts = Math.max(score, lastRunScore, best);
     if (window.SuiteLeaderboard) {
-      window.SuiteLeaderboard.promptAndSubmit('whack', pts, `Max ${combo}x combo`, 'Whack-a-Work-Order');
+      window.SuiteLeaderboard.promptAndSubmit('whack', pts, `${PHASES[phaseIdx].name} · ${maxCombo}x`, 'Whack-a-Work-Order');
     }
   });
 
@@ -218,6 +266,9 @@
   window.ArcadePages.whack = {
     setActive(flag) {
       active = !!flag;
+      if (active && window.SuiteLeaderboard) {
+        window.SuiteLeaderboard.fetchGame('whack').then(() => updateHud());
+      }
       if (!active && running) {
         stopShift(false);
         setTicker('🔧 Shift paused when switching tabs — click START SHIFT or any hatch to begin!');

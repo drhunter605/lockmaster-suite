@@ -57,13 +57,44 @@
   let gates = [];
   let bubbles = [];
   let catfish = [];
+  let loot = [];
   let spawnTimer = 0;
   let catfishTimer = 3.2;
   let crashMsg = '';
   let overCooldown = 0;
 
+  const ZONES = [
+    { min: 0,  name: 'SHALLOW SILL',       top: '#0f3439', mid: '#0b2226' },
+    { min: 10, name: 'MURKY MITER CHAMBER', top: '#132a2e', mid: '#08181b' },
+    { min: 20, name: 'VALVE TUNNEL (DARK)', top: '#111827', mid: '#05080f' },
+    { min: 35, name: 'FLATHEAD CATFISH LAIR', top: '#1e1b2e', mid: '#090612' }
+  ];
+
+  const LOOT_KINDS = [
+    { emoji: '🔧', label: "'87 WRENCH", pts: 3 },
+    { emoji: '📻', label: 'SUNKEN RADIO', pts: 4 },
+    { emoji: '⛑️', label: 'LOST HARD HAT', pts: 5 }
+  ];
+
+  function getZone() {
+    let z = ZONES[0];
+    for (const cand of ZONES) if (score >= cand.min) z = cand;
+    return z;
+  }
+
   function setTicker(msg) {
-    if (tickerEl) tickerEl.textContent = msg;
+    if (!tickerEl) return;
+    let span = tickerEl.querySelector('.ticker-msg');
+    if (!span) {
+      tickerEl.textContent = '';
+      span = document.createElement('span');
+      span.className = 'ticker-msg';
+      tickerEl.appendChild(span);
+    }
+    span.textContent = msg;
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('diver', Math.max(score, lastRunScore), btnLog, tickerEl);
+    }
   }
 
   function sfxKick() {
@@ -94,6 +125,7 @@
     gates = [];
     catfish = [];
     bubbles = [];
+    loot = [];
     score = 0;
     spawnTimer = 0.6;
     catfishTimer = 3.5;
@@ -146,6 +178,17 @@
       passed: false,
       label: Math.random() < 0.5 ? 'MITER SILL' : 'TAINTER BEAM'
     });
+    // 45% chance to spawn risky off-center collectible lost tool!
+    if (Math.random() < 0.45) {
+      const lk = LOOT_KINDS[Math.floor(Math.random() * LOOT_KINDS.length)];
+      loot.push({
+        x: W + 150,
+        y: Math.max(54, Math.min(H - 68, gapY + gap * (Math.random() < 0.5 ? 0.18 : 0.82))),
+        emoji: lk.emoji,
+        label: lk.label,
+        pts: lk.pts
+      });
+    }
   }
 
   function spawnCatfish() {
@@ -243,8 +286,11 @@
         g.passed = true;
         score++;
         if (scoreEl) scoreEl.textContent = String(score);
+        if (window.SuiteLeaderboard) window.SuiteLeaderboard.updateRivalBadge('diver', score, btnLog, tickerEl);
         sfxScore();
-        if (score % 3 === 0) {
+        if (score === 10 || score === 20 || score === 35) {
+          setTicker(`🌊 ENTERING ${getZone().name}! Watch for extra catfish & lost tools!`);
+        } else if (score % 3 === 0) {
           setTicker(QUIPS_PASS[(score / 3) % QUIPS_PASS.length | 0]);
         }
         if (score % 5 === 0 && window.playSuiteVoice) {
@@ -283,6 +329,23 @@
         return;
       }
       if (c.x < -70) catfish.splice(i, 1);
+    }
+
+    // Collectible lost tools
+    for (let i = loot.length - 1; i >= 0; i--) {
+      const it = loot[i];
+      it.x -= speed * dt;
+      const dx = diver.x - it.x;
+      const dy = diver.y - it.y;
+      if (dx * dx + dy * dy < 26 * 26) {
+        score += it.pts;
+        if (scoreEl) scoreEl.textContent = String(score);
+        sfxScore();
+        setTicker(`🧰 RECOVERED ${it.label}! (+${it.pts} BONUS GATES)`);
+        loot.splice(i, 1);
+        continue;
+      }
+      if (it.x < -40) loot.splice(i, 1);
     }
   }
 
@@ -425,11 +488,12 @@
   }
 
   function render() {
-    // Murky inland river gradient
+    // Murky inland river gradient (shifts darker by Depth Zone!)
+    const zone = getZone();
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#0f3439');
-    bg.addColorStop(0.55, '#0b2226');
-    bg.addColorStop(1, '#101815');
+    bg.addColorStop(0, zone.top);
+    bg.addColorStop(0.55, zone.mid);
+    bg.addColorStop(1, '#0b100e');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
@@ -458,6 +522,20 @@
 
     // Catfish
     catfish.forEach(drawCatfish);
+
+    // Collectible lost river tools
+    loot.forEach(it => {
+      ctx.save();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.22)';
+      ctx.beginPath();
+      ctx.arc(it.x, it.y, 16 + Math.sin(timeSec * 6) * 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(it.emoji, it.x, it.y);
+      ctx.restore();
+    });
 
     // Riverbed silt
     ctx.fillStyle = '#29221a';
@@ -552,7 +630,10 @@
     setActive(flag) {
       active = !!flag;
       lastTs = performance.now();
-      if (active) render();
+      if (active) {
+        if (window.SuiteLeaderboard) window.SuiteLeaderboard.fetchGame('diver').then(() => window.SuiteLeaderboard.updateRivalBadge('diver', Math.max(score, lastRunScore), btnLog, tickerEl));
+        render();
+      }
     }
   };
 })();

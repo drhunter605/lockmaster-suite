@@ -18,9 +18,18 @@
   const tickerEl = document.getElementById('ret-ticker');
   const shopEl = document.getElementById('ret-shop');
   const btnLean = document.getElementById('btn-ret-lean');
+  const btnPrestige = document.getElementById('btn-ret-prestige');
   const btnDodge = document.getElementById('btn-ret-dodge');
   const btnLog = document.getElementById('btn-ret-log');
   const btnReset = document.getElementById('btn-ret-reset');
+
+  const TITLES = [
+    '34-YR VETERAN',
+    '40-YR FOSSIL',
+    'DISTRICT MYTH',
+    'PRE-DATES THE DAM',
+    'LEGALLY PART OF THE CONCRETE'
+  ];
 
   const SAVE_KEY = 'ji_lockmaster_retiring_v1';
 
@@ -62,8 +71,21 @@
     hours: 0,
     totalHours: 0,
     taps: 0,
+    extensions: 0,
     counts: {}
   };
+
+  function getPrestigeMult() {
+    return Math.pow(2, save.extensions || 0);
+  }
+
+  function getNextPrestigeCost() {
+    return Math.floor(2500 * Math.pow(4.5, save.extensions || 0));
+  }
+
+  function getVeteranTitle() {
+    return TITLES[Math.min(TITLES.length - 1, save.extensions || 0)];
+  }
 
   function loadSave() {
     try {
@@ -84,13 +106,13 @@
   function getTapPower() {
     let p = 1;
     UPGRADES.forEach(u => { p += (save.counts[u.id] || 0) * u.tapAdd; });
-    return p;
+    return p * getPrestigeMult();
   }
 
   function getAutoPerSec() {
     let a = 0;
     UPGRADES.forEach(u => { a += (save.counts[u.id] || 0) * u.apsAdd; });
-    return a;
+    return a * getPrestigeMult();
   }
 
   function getCost(u) {
@@ -99,7 +121,18 @@
   }
 
   function setTicker(msg) {
-    if (tickerEl) tickerEl.textContent = msg;
+    if (!tickerEl) return;
+    let span = tickerEl.querySelector('.ticker-msg');
+    if (!span) {
+      tickerEl.textContent = '';
+      span = document.createElement('span');
+      span.className = 'ticker-msg';
+      tickerEl.appendChild(span);
+    }
+    span.textContent = msg;
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('retiring', Math.floor(save.totalHours), btnLog, tickerEl);
+    }
   }
 
   function renderShop() {
@@ -122,13 +155,22 @@
     if (hoursEl) hoursEl.textContent = `${Math.floor(save.hours).toLocaleString()} HRS`;
     if (tapEl) tapEl.textContent = `+${getTapPower().toLocaleString()}`;
     if (apsEl) apsEl.textContent = `${getAutoPerSec().toLocaleString()}/s`;
-    // Running joke: countdown ALWAYS stays "6 MOS" no matter how many hours you hoard!
-    if (countdownEl) countdownEl.textContent = '6 MOS';
+    // Running joke: countdown ALWAYS stays "6 MOS" no matter how many extensions you sign!
+    if (countdownEl) countdownEl.textContent = save.extensions > 0 ? `6 MOS (${getPrestigeMult()}×)` : '6 MOS';
+    if (btnPrestige) {
+      const req = getNextPrestigeCost();
+      const ready = save.hours >= req;
+      btnPrestige.classList.toggle('hidden', !ready);
+      if (ready) btnPrestige.textContent = `✍️ SIGN 6-MO EXTENSION (${getPrestigeMult() * 2}×)`;
+    }
     if (shopEl) {
       shopEl.querySelectorAll('[data-upg-id]').forEach(btn => {
         const u = UPGRADES.find(x => x.id === btn.getAttribute('data-upg-id'));
         if (u) btn.disabled = save.hours < getCost(u);
       });
+    }
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('retiring', Math.floor(save.totalHours), btnLog, tickerEl);
     }
   }
 
@@ -399,17 +441,31 @@
       buyUpgrade(btn.getAttribute('data-upg-id'));
     }
   });
+  if (btnPrestige) btnPrestige.addEventListener('click', () => {
+    btnPrestige.blur();
+    if (save.hours < getNextPrestigeCost()) return;
+    save.extensions = (save.extensions || 0) + 1;
+    save.hours = 0;
+    save.counts = {};
+    persist();
+    renderShop();
+    updateHud();
+    setTicker(`✍️ EXTENSION #${save.extensions} SIGNED! Rank: ${getVeteranTitle()} (${getPrestigeMult()}× PERMANENT MULTIPLIER)!`);
+    if (window.AudioEngine) window.AudioEngine.tone(720, 0.16, 'triangle', 0.14, 1420);
+    if (window.playSuiteVoice) window.playSuiteVoice('assets/nod01.mp3');
+  });
+
   if (btnLog) btnLog.addEventListener('click', () => {
     btnLog.blur();
     const pts = Math.floor(save.totalHours);
     if (window.SuiteLeaderboard) {
-      window.SuiteLeaderboard.promptAndSubmit('retiring', pts, `${pts.toLocaleString()} sick hrs`, 'Retiring in 6 Months');
+      window.SuiteLeaderboard.promptAndSubmit('retiring', pts, `${getVeteranTitle()}`, 'Retiring in 6 Months');
     }
   });
   if (btnReset) btnReset.addEventListener('click', () => {
     btnReset.blur();
     if (!window.confirm('Reset your Sick Leave Hoard back to 0 hours? (You will still retire in 6 months.)')) return;
-    save = { hours: 0, totalHours: 0, taps: 0, counts: {} };
+    save = { hours: 0, totalHours: 0, taps: 0, extensions: 0, counts: {} };
     persist();
     renderShop();
     updateHud();
@@ -421,6 +477,7 @@
       active = !!flag;
       lastTs = performance.now();
       if (active) {
+        if (window.SuiteLeaderboard) window.SuiteLeaderboard.fetchGame('retiring').then(() => updateHud());
         renderShop();
         updateHud();
         render();

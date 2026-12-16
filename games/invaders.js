@@ -44,13 +44,25 @@
   let particles = [];
   let chopper = null;
   let chopperTimer = 9;
+  let boss = null;
   let fleetDir = 1;
   let fleetSpeed = 38;
   let enemyFireTimer = 1.1;
   let overCooldown = 0;
 
   function setTicker(msg) {
-    if (tickerEl) tickerEl.textContent = msg;
+    if (!tickerEl) return;
+    let span = tickerEl.querySelector('.ticker-msg');
+    if (!span) {
+      tickerEl.textContent = '';
+      span = document.createElement('span');
+      span.className = 'ticker-msg';
+      tickerEl.appendChild(span);
+    }
+    span.textContent = msg;
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('invaders', Math.max(score, lastRunScore), btnLog, tickerEl);
+    }
   }
 
   function updateHud() {
@@ -61,6 +73,9 @@
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
       if (bestEl) bestEl.textContent = String(best);
+    }
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('invaders', Math.max(score, lastRunScore), btnLog, tickerEl);
     }
   }
 
@@ -79,6 +94,14 @@
 
   function buildWave() {
     enemies = [];
+    boss = null;
+    if (wave % 3 === 0) {
+      // Every 3rd Saturday: 65-FT MEGA-YACHT BOSS!
+      const maxHp = 18 + wave * 3;
+      boss = { x: W / 2, y: 92, vx: 115 + wave * 8, w: 146, h: 46, hp: maxHp, maxHp, fireCd: 0.7 };
+      setTicker(`🛥️ BOSS WAVE ${wave}: 65-FT MEGA-YACHT ("DO YOU KNOW WHO MY DAD IS?!") — SINK IT TO REPAIR SHIELDS!`);
+      return;
+    }
     const rows = 4;
     const cols = 9;
     const startX = 95;
@@ -169,9 +192,45 @@
       if (chopper.x < -70 || chopper.x > W + 70) chopper = null;
     }
 
-    // Fleet movement
+    // Boss Mega-Yacht logic
+    if (boss) {
+      boss.x += boss.vx * dt;
+      if (boss.x - boss.w / 2 < 24 || boss.x + boss.w / 2 > W - 24) boss.vx *= -1;
+      boss.fireCd -= dt;
+      if (boss.fireCd <= 0) {
+        enemyShots.push({ x: boss.x - 36, y: boss.y + 22, vy: 240 + wave * 10 });
+        enemyShots.push({ x: boss.x + 36, y: boss.y + 22, vy: 240 + wave * 10 });
+        boss.fireCd = Math.max(0.42, 0.95 - wave * 0.04);
+      }
+      // Player bullets hitting boss
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        if (Math.abs(b.x - boss.x) < boss.w / 2 && Math.abs(b.y - boss.y) < boss.h / 2) {
+          boss.hp--;
+          spawnBurst(b.x, b.y, '#fcd34d');
+          bullets.splice(i, 1);
+          if (window.AudioEngine) window.AudioEngine.tone(260, 0.06, 'sawtooth', 0.08, 160);
+          if (boss.hp <= 0) {
+            score += 500 + wave * 50;
+            spawnBurst(boss.x, boss.y, '#f87171');
+            spawnBurst(boss.x - 30, boss.y, '#fcd34d');
+            spawnBurst(boss.x + 30, boss.y, '#38bdf8');
+            boss = null;
+            buildShields(); // Repair concrete guide walls!
+            wave++;
+            buildWave();
+            updateHud();
+            setTicker(`🏆 MEGA-YACHT SENT BACK TO THE MARINA! (+500 PTS & GUIDE WALLS REPAIRED!)`);
+            if (window.playSuiteVoice) window.playSuiteVoice('assets/nod05.mp3');
+            return;
+          }
+        }
+      }
+    }
+
+    // Fleet movement (skip when boss wave active)
     const alive = enemies.filter(e => e.alive);
-    if (!alive.length) {
+    if (!boss && !alive.length) {
       wave++;
       buildWave();
       updateHud();
@@ -179,6 +238,7 @@
       if (window.playSuiteVoice) window.playSuiteVoice('assets/nod03.mp3');
       return;
     }
+    if (!boss) {
 
     const boost = 1 + (36 - alive.length) * 0.045;
     let hitEdge = false;
@@ -203,12 +263,15 @@
     }
 
     // Enemy whistle-blast shots
-    enemyFireTimer -= dt;
-    if (enemyFireTimer <= 0) {
-      const shooter = alive[Math.floor(Math.random() * alive.length)];
-      enemyShots.push({ x: shooter.x, y: shooter.y + 12, vy: 210 + wave * 18 });
-      enemyFireTimer = Math.max(0.35, 1.15 - wave * 0.1);
+    if (!boss && alive.length) {
+      enemyFireTimer -= dt;
+      if (enemyFireTimer <= 0) {
+        const shooter = alive[Math.floor(Math.random() * alive.length)];
+        enemyShots.push({ x: shooter.x, y: shooter.y + 12, vy: 210 + wave * 18 });
+        enemyFireTimer = Math.max(0.35, 1.15 - wave * 0.1);
+      }
     }
+    } // end if (!boss)
 
     // Player bullets
     for (let i = bullets.length - 1; i >= 0; i--) {
@@ -332,6 +395,34 @@
       ctx.font = '900 8.5px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('PARTY', chopper.x, chopper.y + 3);
+    }
+
+    // 65-FT MEGA-YACHT BOSS
+    if (boss) {
+      ctx.save();
+      ctx.translate(boss.x, boss.y);
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(-72, -6);
+      ctx.lineTo(72, -6);
+      ctx.lineTo(54, 20);
+      ctx.lineTo(-54, 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-62, 0, 124, 6);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(-38, -22, 76, 16);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('DADDY\'S MONEY 65FT', 0, 15);
+      // Boss HP bar
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-56, -34, 112, 8);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(-55, -33, Math.max(0, (boss.hp / boss.maxHp) * 110), 6);
+      ctx.restore();
     }
 
     // Rec Boat Enemies (Cabin Cruisers, Party Pontoons, Jet Skis)
@@ -517,7 +608,10 @@
       active = !!flag;
       lastTs = performance.now();
       if (!active) { keys.left = keys.right = keys.fire = false; }
-      if (active) render();
+      if (active) {
+        if (window.SuiteLeaderboard) window.SuiteLeaderboard.fetchGame('invaders').then(() => updateHud());
+        render();
+      }
     }
   };
 })();

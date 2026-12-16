@@ -46,7 +46,18 @@
   let lanes = [];
 
   function setTicker(msg) {
-    if (tickerEl) tickerEl.textContent = msg;
+    if (!tickerEl) return;
+    let span = tickerEl.querySelector('.ticker-msg');
+    if (!span) {
+      tickerEl.textContent = '';
+      span = document.createElement('span');
+      span.className = 'ticker-msg';
+      tickerEl.appendChild(span);
+    }
+    span.textContent = msg;
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('frogger', Math.max(score, lastRunScore), btnLog, tickerEl);
+    }
   }
 
   function buildLanes() {
@@ -79,6 +90,9 @@
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
       if (bestEl) bestEl.textContent = String(best);
+    }
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('frogger', Math.max(score, lastRunScore), btnLog, tickerEl);
     }
   }
 
@@ -403,7 +417,10 @@
     setActive(flag) {
       active = !!flag;
       lastTs = performance.now();
-      if (active) render();
+      if (active) {
+        if (window.SuiteLeaderboard) window.SuiteLeaderboard.fetchGame('frogger').then(() => updateHud());
+        render();
+      }
     }
   };
 })();

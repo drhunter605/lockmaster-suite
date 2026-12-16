@@ -24,6 +24,7 @@
   const tickerEl = document.getElementById('packer-ticker');
   const btnStart = document.getElementById('btn-packer-start');
   const btnLog = document.getElementById('btn-packer-log');
+  const btnFlush = document.getElementById('btn-packer-flush');
 
   const BEST_KEY = 'ji_lockmaster_best_packer';
   let best = Number(localStorage.getItem(BEST_KEY) || 0);
@@ -49,13 +50,27 @@
   let lastRunScore = 0;
   let lines = 0;
   let level = 1;
+  let clearCombo = 0;
+  let flushCharges = 0;
+  let nextFlushAt = 10;
   let dropAcc = 0;
   let lastTs = performance.now();
   let overCooldown = 0;
   let waterPhase = 0;
 
   function setTicker(msg) {
-    if (tickerEl) tickerEl.textContent = msg;
+    if (!tickerEl) return;
+    let span = tickerEl.querySelector('.ticker-msg');
+    if (!span) {
+      tickerEl.textContent = '';
+      span = document.createElement('span');
+      span.className = 'ticker-msg';
+      tickerEl.appendChild(span);
+    }
+    span.textContent = msg;
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('packer', Math.max(score, lastRunScore), btnLog, tickerEl);
+    }
   }
 
   function emptyBoard() {
@@ -82,6 +97,13 @@
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
       if (bestEl) bestEl.textContent = String(best);
+    }
+    if (btnFlush) {
+      btnFlush.classList.toggle('hidden', flushCharges <= 0);
+      btnFlush.textContent = `🌊 FLUSH (${flushCharges})`;
+    }
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.updateRivalBadge('packer', Math.max(score, lastRunScore), btnLog, tickerEl);
     }
   }
 
@@ -339,19 +361,27 @@
     }
 
     if (cleared > 0) {
+      clearCombo++;
       const ptsTable = [0, 100, 300, 500, 800];
-      const gained = (ptsTable[cleared] || 800) * level;
+      const comboBonus = Math.min(4, clearCombo);
+      const gained = (ptsTable[cleared] || 800) * level * comboBonus;
       score += gained;
       lines += cleared;
       level = 1 + Math.floor(lines / 8);
+      if (lines >= nextFlushAt) {
+        flushCharges++;
+        nextFlushAt += 10;
+      }
       const callouts = ['', 'SINGLE LOCKAGE!', 'DOUBLE LOCKAGE!', 'TRIPLE LOCKAGE!', '🏆 FULL CHAMBER LOCK-THROUGH!!'];
-      setTicker(`🚢 ${callouts[cleared] || 'LOCK-THROUGH!'} (+${gained} PTS)`);
+      setTicker(`🚢 ${callouts[cleared] || 'LOCK-THROUGH!'}${clearCombo > 1 ? ` (${clearCombo}× COMBO!)` : ''} (+${gained} PTS)`);
       if (window.AudioEngine) {
         window.AudioEngine.tone(520, 0.08, 'triangle', 0.12, 880);
         window.AudioEngine.tone(880, 0.14, 'triangle', 0.12, 1320, 0.08);
       }
       if (cleared >= 3 && window.playSuiteVoice) window.playSuiteVoice('assets/nod04.mp3');
       updateHud();
+    } else {
+      clearCombo = 0;
     }
 
     spawnPiece();
@@ -417,6 +447,9 @@
     score = 0;
     lines = 0;
     level = 1;
+    clearCombo = 0;
+    flushCharges = 0;
+    nextFlushAt = 10;
     dropAcc = 0;
     nextPiece = randomPiece();
     state = 'playing';
@@ -589,6 +622,20 @@
     else if (e.code === 'Space') { e.preventDefault(); act('drop'); }
   });
 
+  if (btnFlush) btnFlush.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    btnFlush.blur();
+    if (state !== 'playing' || flushCharges <= 0) return;
+    flushCharges--;
+    // Emergency Chamber Flush: clear bottom 2 rows with a water rush!
+    board.splice(ROWS - 2, 2);
+    board.unshift(Array(COLS).fill(null), Array(COLS).fill(null));
+    score += 250 * level;
+    setTicker('🌊 EMERGENCY CHAMBER FLUSH! Bottom 2 rows blasted out the miter gates!');
+    if (window.AudioEngine) window.AudioEngine.noise(0.35, 0.16, 650, 'lowpass');
+    updateHud();
+  });
+
   if (btnStart) btnStart.addEventListener('click', () => { btnStart.blur(); startGame(); });
   if (btnLog) btnLog.addEventListener('click', () => {
     const pts = Math.max(score, lastRunScore, best);
@@ -602,7 +649,10 @@
     setActive(flag) {
       active = !!flag;
       lastTs = performance.now();
-      if (active) render();
+      if (active) {
+        if (window.SuiteLeaderboard) window.SuiteLeaderboard.fetchGame('packer').then(() => updateHud());
+        render();
+      }
     }
   };
 })();
