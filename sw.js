@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ji-lockmaster-v12';
+const CACHE_NAME = 'ji-lockmaster-v13';
 const CORE_ASSETS = [
   '/',
   '/index.html',

@@ -150,6 +150,8 @@
     }
     if (state === 'over') {
       if (overCooldown > 0) return;
+      // Don't let stray taps dismiss the J or Joe modal — use the Dive Again button or Space
+      if (goModal && !goModal.classList.contains('hidden')) return;
       reset(true);
       return;
     }
@@ -760,6 +762,10 @@
     if (!active) return;
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       e.preventDefault();
+      if (state === 'over') {
+        if (overCooldown <= 0) reset(true);
+        return;
+      }
       kick();
     }
   });
