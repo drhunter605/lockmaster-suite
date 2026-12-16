@@ -1946,114 +1946,208 @@
     .home-btn:active { transform: scale(0.96); }
     .brand-block { cursor: pointer; }
     .home-hub {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 12px;
       padding: 12px;
       width: 100%;
-      max-width: 1040px;
+      max-width: 1060px;
       margin: 0 auto;
       overflow-y: auto;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.14), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0px, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 3px);
     }
-    .home-hero {
+    .arcade-marquee {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
-      background: linear-gradient(135deg, #1b2838, #0f172a);
-      border: 1px solid #334155;
-      border-left: 4px solid #f59e0b;
-      border-radius: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #0b1220 0%, #172033 52%, #1f1629 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.25), inset 0 0 18px rgba(56, 189, 248, 0.14);
+      overflow: hidden;
     }
-    .home-hero h2 {
+    .arcade-marquee-title {
       margin: 0;
       font-family: var(--font-mono);
-      font-size: 16px;
-      color: #fcd34d;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.65), 2px 2px 0 #7c2d12;
+    }
+    .arcade-marquee-sub {
+      margin: 4px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7dd3fc;
       letter-spacing: 0.04em;
     }
-    .home-hero p {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: #cbd5e1;
+    .insert-coin-blink {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid #4ade80;
+      color: #4ade80;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      animation: coinBlink 1.15s steps(2, start) infinite;
+    }
+    @keyframes coinBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .arcade-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .arcade-filter-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .arcade-filter-btn.active {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #0b1017;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
     }
     .home-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      gap: 12px;
     }
     .home-card {
+      --cab-accent: #f59e0b;
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: linear-gradient(180deg, #1b2432, #101722);
+      padding: 0;
+      border-radius: 14px;
+      border: 2px solid #2b384d;
+      background: linear-gradient(180deg, #131c2b 0%, #0b1019 100%);
       color: #f8fafc;
       text-decoration: none;
       cursor: pointer;
+      overflow: hidden;
       touch-action: manipulation;
+      box-shadow: 0 6px 0 #05080f, 0 10px 20px rgba(0, 0, 0, 0.45);
       transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
     .home-card:hover {
-      border-color: #f59e0b;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      transform: translateY(-1px);
+      border-color: var(--cab-accent);
+      box-shadow: 0 6px 0 #05080f, 0 0 20px color-mix(in srgb, var(--cab-accent) 45%, transparent);
+      transform: translateY(-2px);
     }
-    .home-card:active { transform: scale(0.97); }
-    .home-card-top {
+    .home-card:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 2px 0 #05080f;
+    }
+    .home-card.hidden-cab { display: none; }
+    .cab-marquee {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      padding: 7px 10px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--cab-accent) 28%, #0f172a), #0f172a);
+      border-bottom: 2px solid var(--cab-accent);
     }
-    .home-card-icon { font-size: 28px; line-height: 1; }
-    .home-card-tag {
+    .cab-marquee-title {
       font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      white-space: nowrap;
-    }
-    .home-card-title {
-      font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 11.5px;
       font-weight: 900;
       color: #f8fafc;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 8px color-mix(in srgb, var(--cab-accent) 70%, transparent);
+    }
+    .home-card-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--cab-accent);
+      color: var(--cab-accent);
+      white-space: nowrap;
+    }
+    .cab-screen {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 9px 10px 6px;
+      padding: 10px;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--cab-accent) 22%, #070d16), #060a12 75%);
+      border: 2px solid #1e293b;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+      flex: 1 1 auto;
+    }
+    .home-card-icon {
+      font-size: 32px;
+      line-height: 1;
+      filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cab-accent) 65%, transparent));
+      flex: 0 0 auto;
     }
     .home-card-desc {
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.35;
-      flex: 1 1 auto;
+      font-size: 10.8px;
+      color: #cbd5e1;
+      line-height: 1.32;
     }
     .home-card-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 4px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(51, 65, 85, 0.65);
+      padding: 7px 10px 9px;
+      background: #0a0f18;
+      border-top: 1px solid #1e293b;
       font-family: var(--font-mono);
       font-size: 10.5px;
-      font-weight: 800;
+      font-weight: 900;
       color: #4ade80;
     }
+    .cab-play-pill {
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--cab-accent);
+      color: #090d16;
+      font-weight: 900;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+    }
     @media (max-width: 780px) {
-      .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .home-hub { padding: 8px; gap: 8px; }
-      .home-card { padding: 10px; }
-      .home-card-icon { font-size: 24px; }
-      .home-card-title { font-size: 11.5px; }
-      .home-card-desc { font-size: 10px; }
+      .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .home-hub { padding: 8px; gap: 9px; }
+      .arcade-marquee { padding: 10px 12px; }
+      .arcade-marquee-title { font-size: 14.5px; }
+      .cab-marquee { padding: 6px 8px; }
+      .cab-marquee-title { font-size: 10.5px; }
+      .home-card-tag { display: none; }
+      .cab-screen { margin: 7px 7px 4px; padding: 8px 7px; flex-direction: column; text-align: center; gap: 5px; }
+      .home-card-icon { font-size: 28px; }
+      .home-card-desc { font-size: 9.8px; }
+      .home-card-foot { padding: 6px 8px 8px; font-size: 9.5px; }
     }
   </style>
 </head>
@@ -2172,102 +2266,96 @@
     </div>
 
     <main class="viewport">
-      <!-- ==================== HOME SCREEN: ALL 12 GAMES HUB ==================== -->
+      <!-- ==================== HOME SCREEN: RETRO LOCKHOUSE ARCADE ==================== -->
       <section id="page-home" class="page-panel active" data-page="home" aria-label="JI Lockmaster Arcade Home">
         <div class="home-hub">
-          <div class="home-hero">
+          <div class="arcade-marquee">
             <div>
-              <h2>⚓ STATION ARCADE HUB — PICK YOUR SHIFT</h2>
-              <p>12 mobile-ready Inland Navigation &amp; Morale games · Shared Cloud Leaderboards · Tap <strong>🏠 HOME</strong> anytime to return here.</p>
+              <h2 class="arcade-marquee-title">🕹️ JI LOCKHOUSE ARCADE</h2>
+              <p class="arcade-marquee-sub">12 CABINETS · CLOUD HIGH SCORES · <span class="insert-coin-blink">FREE PLAY · SELECT CABINET</span></p>
             </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="btn-home-mvp" class="btn-industrial btn-gold btn-sm" type="button">👑 OVERALL MVP RANKS</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button id="btn-home-mvp" class="btn-industrial btn-gold btn-sm" type="button">👑 HIGH SCORES</button>
             </div>
           </div>
 
+          <div class="arcade-filter-bar" role="tablist" aria-label="Filter Arcade Cabinets">
+            <button class="arcade-filter-btn active" data-cab-filter="all" type="button">🕹️ ALL 12</button>
+            <button class="arcade-filter-btn" data-cab-filter="arcade" type="button">🔥 CLASSIC ARCADE</button>
+            <button class="arcade-filter-btn" data-cab-filter="sim" type="button">🚧 LOCK SIMS</button>
+          </div>
+
           <div class="home-grid" id="home-game-grid">
-            <a href="#diver" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🤿</span><span class="home-card-tag">FLAPPY · DIVE TEAM</span></div>
-              <div class="home-card-title">6. FLAPPY DIVER</div>
-              <div class="home-card-desc">Zero-vis miter-gate dive run! Dodge pilings &amp; flathead catfish, grab lost tools.</div>
-              <div class="home-card-foot"><span data-home-best="diver">BEST: 0</span><span>PLAY ▶</span></div>
+            <a href="#diver" class="home-card" data-cab-cat="arcade" style="--cab-accent:#22d3ee;">
+              <div class="cab-marquee"><span class="cab-marquee-title">FLAPPY DIVER</span><span class="home-card-tag">DIVE TEAM</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🤿</span><span class="home-card-desc">Zero-vis miter-gate dive run! Dodge pilings &amp; catfish, snag lost tools.</span></div>
+              <div class="home-card-foot"><span data-home-best="diver">HI: 0</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#packer" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🚢</span><span class="home-card-tag">TETRIS · BARGES</span></div>
-              <div class="home-card-title">10. LOCKAGE PACKER</div>
-              <div class="home-card-desc">Pack Coal, Stone, Empty, Equipment, Covertop barges &amp; boats into the 110×600 ft chamber.</div>
-              <div class="home-card-foot"><span data-home-best="packer">BEST: 0</span><span>PLAY ▶</span></div>
+            <a href="#packer" class="home-card" data-cab-cat="arcade" style="--cab-accent:#facc15;">
+              <div class="cab-marquee"><span class="cab-marquee-title">LOCKAGE PACKER</span><span class="home-card-tag">TETRIS</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🚢</span><span class="home-card-desc">Pack Coal, Stone, Empty, Equipment, Covertop barges &amp; boats into the chamber.</span></div>
+              <div class="home-card-foot"><span data-home-best="packer">HI: 0</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#invaders" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🚤</span><span class="home-card-tag">INVADERS · BOSS</span></div>
-              <div class="home-card-title">9. REC BOAT INVADERS</div>
-              <div class="home-card-desc">Blast Saturday Cruisers, Party Pontoons, Jet Skis &amp; the 65-ft Mega-Yacht boss!</div>
-              <div class="home-card-foot"><span data-home-best="invaders">BEST: 0</span><span>PLAY ▶</span></div>
+            <a href="#invaders" class="home-card" data-cab-cat="arcade" style="--cab-accent:#f472b6;">
+              <div class="cab-marquee"><span class="cab-marquee-title">REC BOAT INVADERS</span><span class="home-card-tag">BOSS</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🚤</span><span class="home-card-desc">Blast Saturday Cruisers, Party Pontoons, Jet Skis &amp; the 65-ft Mega-Yacht!</span></div>
+              <div class="home-card-foot"><span data-home-best="invaders">HI: 0</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#nightshift" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🌙</span><span class="home-card-tag">RED LIGHT · NAP</span></div>
-              <div class="home-card-title">12. NIGHT-SHIFT GAUGES</div>
-              <div class="home-card-desc">Hold to nap for Deep REM 5× multipliers. Release before VHF or Boss headlights bust you!</div>
-              <div class="home-card-foot"><span data-home-best="nightshift">BEST: 0</span><span>PLAY ▶</span></div>
+            <a href="#nightshift" class="home-card" data-cab-cat="arcade" style="--cab-accent:#4ade80;">
+              <div class="cab-marquee"><span class="cab-marquee-title">NIGHT-SHIFT NAP</span><span class="home-card-tag">RED LIGHT</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🌙</span><span class="home-card-desc">Hold to nap for 5× Deep REM streaks. Release before VHF or Boss headlights!</span></div>
+              <div class="home-card-foot"><span data-home-best="nightshift">HI: 0</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#retiring" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🧓</span><span class="home-card-tag">IDLE · PRESTIGE</span></div>
-              <div class="home-card-title">11. RETIRING IN 6 MOS</div>
-              <div class="home-card-desc">Lean on the shovel, hoard Sick Leave, dodge IT training &amp; sign infinite 6-month extensions.</div>
-              <div class="home-card-foot"><span data-home-best="retiring">HOURS: 0</span><span>PLAY ▶</span></div>
+            <a href="#whack" class="home-card" data-cab-cat="arcade" style="--cab-accent:#fb923c;">
+              <div class="cab-marquee"><span class="cab-marquee-title">WHACK-A-TICKET</span><span class="home-card-tag">ENDLESS</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🔧</span><span class="home-card-desc">Endless shift! Smack hydraulic leaks &amp; FEMS tickets—don't bonk Safety!</span></div>
+              <div class="home-card-foot"><span data-home-best="whack">HI: 0</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#whack" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🔧</span><span class="home-card-tag">ENDLESS · WHACK</span></div>
-              <div class="home-card-title">8. WHACK-A-WORK-ORDER</div>
-              <div class="home-card-desc">Endless shift! Smack hydraulic leaks &amp; FEMS tickets without bonking Safety or Coffee.</div>
-              <div class="home-card-foot"><span data-home-best="whack">BEST: 0</span><span>PLAY ▶</span></div>
+            <a href="#frogger" class="home-card" data-cab-cat="arcade" style="--cab-accent:#38bdf8;">
+              <div class="cab-marquee"><span class="cab-marquee-title">CROSS LOCK WALL</span><span class="home-card-tag">FROGGER</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🚧</span><span class="home-card-desc">Dodge speeding golf carts &amp; oil drums, ride coal barges to the Breakroom!</span></div>
+              <div class="home-card-foot"><span data-home-best="frogger">HI: 0</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#frogger" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🚧</span><span class="home-card-tag">FROGGER · WALL</span></div>
-              <div class="home-card-title">7. CROSS THE LOCK WALL</div>
-              <div class="home-card-desc">Dodge speeding golf carts &amp; oil drums, ride coal barges to reach the Breakroom!</div>
-              <div class="home-card-foot"><span data-home-best="frogger">BEST: 0</span><span>PLAY ▶</span></div>
+            <a href="#retiring" class="home-card" data-cab-cat="sim" style="--cab-accent:#c084fc;">
+              <div class="cab-marquee"><span class="cab-marquee-title">RETIRING IN 6 MOS</span><span class="home-card-tag">PRESTIGE</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🧓</span><span class="home-card-desc">Lean on the shovel, hoard Sick Leave &amp; sign infinite 6-month extensions!</span></div>
+              <div class="home-card-foot"><span data-home-best="retiring">HRS: 0</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#cart-sim" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🏎️</span><span class="home-card-tag">DRIVING · 3 KARTS</span></div>
-              <div class="home-card-title">4. CART SIMULATOR</div>
-              <div class="home-card-desc">Drift 3 lock carts down the icy wall with thumbstick cockpit &amp; 4-tire blowouts.</div>
-              <div class="home-card-foot"><span>LOCK WALL RACER</span><span>PLAY ▶</span></div>
+            <a href="#boxing" class="home-card" data-cab-cat="arcade" style="--cab-accent:#ef4444;">
+              <div class="cab-marquee"><span class="cab-marquee-title">LOCK BOXING</span><span class="home-card-tag">PUNCH-OUT</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🥊</span><span class="home-card-desc">Retro NES boxing match with hit-stop, comic starbursts &amp; touch controls.</span></div>
+              <div class="home-card-foot"><span>RING READY</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#boxing" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🥊</span><span class="home-card-tag">PUNCH-OUT!!</span></div>
-              <div class="home-card-title">3. DEFEAT LOCK OPERATOR</div>
-              <div class="home-card-desc">Retro NES boxing match with hit-stop, starbursts &amp; touch arcade controls.</div>
-              <div class="home-card-foot"><span>RING READY</span><span>PLAY ▶</span></div>
+            <a href="#cart-sim" class="home-card" data-cab-cat="sim" style="--cab-accent:#eab308;">
+              <div class="cab-marquee"><span class="cab-marquee-title">CART SIMULATOR</span><span class="home-card-tag">3 KARTS</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🏎️</span><span class="home-card-desc">Drift 3 lock carts down the icy wall with thumbstick cockpit &amp; tire blowouts.</span></div>
+              <div class="home-card-foot"><span>WALL RACER</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#meeting" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">☎️</span><span class="home-card-tag">DODGE · STREAK</span></div>
-              <div class="home-card-title">5. MEETING SIMULATOR</div>
-              <div class="home-card-desc">Dodge Outlook invites &amp; fake bad signal on the corded VoIP landline.</div>
-              <div class="home-card-foot"><span>AVOID MEETINGS</span><span>PLAY ▶</span></div>
+            <a href="#meeting" class="home-card" data-cab-cat="sim" style="--cab-accent:#60a5fa;">
+              <div class="cab-marquee"><span class="cab-marquee-title">MEETING DODGER</span><span class="home-card-tag">STREAK</span></div>
+              <div class="cab-screen"><span class="home-card-icon">☎️</span><span class="home-card-desc">Dodge Outlook invites &amp; fake bad signal on the corded VoIP landline.</span></div>
+              <div class="home-card-foot"><span>DODGE CALLS</span><span class="cab-play-pill">PLAY ▶</span></div>
             </a>
 
-            <a href="#drip-pan" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">🛢️</span><span class="home-card-tag">LIVE HAZARD</span></div>
-              <div class="home-card-title">2. DRIP PAN TAMAGOTCHI</div>
-              <div class="home-card-desc">Background oil hazard ticking live! Deploy Pig Mats before Station Sanity hits 0%.</div>
-              <div class="home-card-foot"><span id="home-drip-status">OIL: 0%</span><span>CHECK ▶</span></div>
+            <a href="#drip-pan" class="home-card" data-cab-cat="sim" style="--cab-accent:#f59e0b;">
+              <div class="cab-marquee"><span class="cab-marquee-title">DRIP PAN ALERT</span><span class="home-card-tag">LIVE</span></div>
+              <div class="cab-screen"><span class="home-card-icon">🛢️</span><span class="home-card-desc">Live background oil hazard! Deploy Pig Mats before Station Sanity hits 0%.</span></div>
+              <div class="home-card-foot"><span id="home-drip-status">OIL: 0%</span><span class="cab-play-pill">CHECK ▶</span></div>
             </a>
 
-            <a href="#lockmaster" class="home-card">
-              <div class="home-card-top"><span class="home-card-icon">👷</span><span class="home-card-tag">24 VOICE CLIPS</span></div>
-              <div class="home-card-title">1. THE LOCKMASTER</div>
-              <div class="home-card-desc">24 deadpan studio-voiced brush-offs ("Ask Pete") &amp; random phone walk-aways.</div>
-              <div class="home-card-foot"><span>ASK PETE</span><span>OPEN ▶</span></div>
+            <a href="#lockmaster" class="home-card" data-cab-cat="sim" style="--cab-accent:#94a3b8;">
+              <div class="cab-marquee"><span class="cab-marquee-title">THE LOCKMASTER</span><span class="home-card-tag">24 CLIPS</span></div>
+              <div class="cab-screen"><span class="home-card-icon">👷</span><span class="home-card-desc">24 deadpan studio-voiced brush-offs ("Ask Pete") &amp; phone walk-aways.</span></div>
+              <div class="home-card-foot"><span>ASK PETE</span><span class="cab-play-pill">OPEN ▶</span></div>
             </a>
           </div>
         </div>
@@ -6149,6 +6237,16 @@
 
       if (brandHomeLink) brandHomeLink.addEventListener('click', () => { location.hash = '#home'; });
       if (btnHomeMvp) btnHomeMvp.addEventListener('click', () => SuiteLeaderboard.openModal('overall'));
+      document.querySelectorAll('[data-cab-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cab-filter');
+          document.querySelectorAll('[data-cab-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.home-card[data-cab-cat]').forEach(card => {
+            const match = cat === 'all' || card.getAttribute('data-cab-cat') === cat;
+            card.classList.toggle('hidden-cab', !match);
+          });
+        });
+      });
 
       function currentHashPage() {
         const h = (window.location.hash || '').replace(/^#/, '').trim();
