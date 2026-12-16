@@ -2220,6 +2220,75 @@
       padding: 0 12px 12px;
     }
     .diver-go-actions button { flex: 1; min-height: 46px; }
+    body.on-home .main-nav { display: none !important; }
+    .champ-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      color: #fef08a;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+    .sw-update-toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #16a34a, #15803d);
+      border: 2px solid #86efac;
+      color: #052e16;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+    .callsign-card {
+      width: min(92vw, 410px);
+      background: linear-gradient(180deg, #162032, #0b111d);
+      border: 3px solid #f59e0b;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+    .callsign-card h3 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      color: #fcd34d;
+    }
+    .callsign-score-pill {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 900;
+      color: #4ade80;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+    }
+    .callsign-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .callsign-actions button { flex: 1 1 110px; min-height: 44px; }
   </style>
 </head>
 <body>
@@ -2321,6 +2390,24 @@
       </div>
     </div>
 
+    <!-- IN-APP CALLSIGN & SHARE SCORE MODAL (REPLACES NATIVE WINDOW.PROMPT) -->
+    <div id="callsign-modal" class="suite-modal hidden" role="dialog" aria-label="Post Score to Leaderboard">
+      <div class="callsign-card">
+        <h3 id="callsign-modal-title">🏆 LOG SCORE TO CLOUD</h3>
+        <div id="callsign-score-pill" class="callsign-score-pill">0 PTS</div>
+        <input id="callsign-modal-input" class="lb-name-input" type="text" maxlength="16" placeholder="YOUR CALLSIGN (E.G. DAVE)" autocomplete="nickname" style="width:100%;text-align:center;font-size:15px;padding:10px;" />
+        <div id="callsign-feedback" style="font-size:11.5px;font-weight:800;color:#7dd3fc;min-height:16px;"></div>
+        <div class="callsign-actions">
+          <button id="btn-cs-submit" class="btn-industrial btn-gold" type="button">🏆 POST SCORE</button>
+          <button id="btn-cs-share" class="btn-industrial btn-steel" type="button">📤 BRAG / SHARE</button>
+          <button id="btn-cs-close" class="btn-industrial btn-dark" type="button">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PWA UPDATE READY TOAST -->
+    <button id="sw-update-toast" class="sw-update-toast hidden" type="button">🆕 NEW ARCADE UPDATE READY — TAP TO REFRESH</button>
+
     <!-- APP INSTALL / HOME SCREEN SHORTCUT PROMPT -->
     <div id="install-modal" class="install-modal hidden" role="dialog" aria-label="Install JI Lockmaster App">
       <div class="install-card">
@@ -2344,6 +2431,7 @@
             <div>
               <h2 class="arcade-marquee-title">🕹️ JI LOCKHOUSE ARCADE</h2>
               <p class="arcade-marquee-sub">12 CABINETS · CLOUD HIGH SCORES · <span class="insert-coin-blink">FREE PLAY · SELECT CABINET</span></p>
+              <div id="home-champ-banner" class="champ-banner">👑 CHIEF LOCKMASTER: LOADING...</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               <button id="btn-home-mvp" class="btn-industrial btn-gold btn-sm" type="button">👑 HIGH SCORES</button>
@@ -2802,15 +2890,16 @@
           <div class="diver-go-head">
             <span class="diver-go-head-inner">🤔 WAIT... IS THAT J OR JOE?!</span>
           </div>
-          <img src="assets/j_or_joe.jpg" alt="J or Joe denying overtime and flashlight" class="diver-go-img" />
+          <img src="assets/j_or_joe.webp" alt="J or Joe denying overtime and flashlight" class="diver-go-img" />
           <div class="diver-go-quote">
             "There's no overtime and no flashlight for you!"
             <span class="diver-go-sub">(You're out of travel, so you don't get paid either.)</span>
           </div>
           <div id="diver-go-stats" class="diver-go-stats">GATES: 0 · BEST: 0</div>
           <div class="diver-go-actions">
-            <button id="btn-diver-go-retry" class="btn-industrial btn-gold" type="button">🤿 DIVE AGAIN (UNPAID)</button>
-            <button id="btn-diver-go-log" class="btn-industrial btn-steel" type="button">🏆 LOG SCORE</button>
+            <button id="btn-diver-go-retry" class="btn-industrial btn-gold" type="button">🤿 DIVE AGAIN</button>
+            <button id="btn-diver-go-log" class="btn-industrial btn-steel" type="button">🏆 LOG</button>
+            <button id="btn-diver-go-share" class="btn-industrial btn-dark" type="button">📤 BRAG</button>
           </div>
         </div>
       </div>
@@ -3577,6 +3666,30 @@
         return { ok: true, entry, entries, rank, shared };
       }
 
+      const csModal = document.getElementById('callsign-modal');
+      const csTitle = document.getElementById('callsign-modal-title');
+      const csScorePill = document.getElementById('callsign-score-pill');
+      const csInput = document.getElementById('callsign-modal-input');
+      const csFeedback = document.getElementById('callsign-feedback');
+      const btnCsSubmit = document.getElementById('btn-cs-submit');
+      const btnCsShare = document.getElementById('btn-cs-share');
+      const btnCsClose = document.getElementById('btn-cs-close');
+      let pendingSubmit = null;
+
+      async function shareScore(game, score, label, customLine = '') {
+        const hashMap = { cart: 'cart-sim', 'drip-pan': 'drip-pan' };
+        const pageHash = hashMap[game] || game;
+        const url = `https://lockmaster-suite.vercel.app/#${pageHash}`;
+        const text = customLine || `🏆 I just scored ${Number(score || 0).toLocaleString()} in ${label} on JI LOCKMASTER! Try to beat me: ${url}`;
+        if (navigator.share) {
+          try { await navigator.share({ title: `JI LOCKMASTER — ${label}`, text, url }); return 'Shared!'; } catch (_) {}
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(text); return 'Copied brag text to clipboard!'; } catch (_) {}
+        }
+        return 'Ready to share!';
+      }
+
       function promptAndSubmit(game, score, detail, label) {
         if (typeof DripPanPage !== 'undefined' && DripPanPage.isSpillCitationActive && DripPanPage.isSpillCitationActive()) {
           alert('⚠️ SAFETY CITATION ACTIVE! Deploy Pig Mats on Page 2 (Drip Pan) before logging scores.');
@@ -3586,14 +3699,46 @@
           openModal(game);
           return;
         }
-        const current = getSavedName();
-        const entered = window.prompt(`Post ${label} (${score.toLocaleString()}) to the Leaderboard!\nEnter your Name / Callsign:`, current || '');
-        if (entered === null) return;
-        submit(game, { name: entered, score, detail }).then(res => {
-          if (res.ok) openModal(game, res.entry.id);
-          else if (res.message) alert(res.message);
-        });
+        pendingSubmit = { game, score, detail, label };
+        if (csTitle) csTitle.textContent = `🏆 ${String(label || game).toUpperCase()}`;
+        if (csScorePill) csScorePill.textContent = `${Number(score).toLocaleString()} PTS`;
+        if (csInput) csInput.value = getSavedName();
+        if (csFeedback) csFeedback.textContent = '';
+        if (btnCsSubmit) { btnCsSubmit.disabled = false; btnCsSubmit.textContent = '🏆 POST SCORE'; }
+        if (csModal) csModal.classList.remove('hidden');
+        if (csInput && !csInput.value) setTimeout(() => csInput.focus(), 60);
       }
+
+      if (btnCsSubmit) btnCsSubmit.addEventListener('click', async () => {
+        if (!pendingSubmit) return;
+        btnCsSubmit.disabled = true;
+        btnCsSubmit.textContent = 'POSTING...';
+        const name = (csInput && csInput.value.trim()) || getSavedName() || 'LOCKMASTER';
+        const res = await submit(pendingSubmit.game, {
+          name,
+          score: pendingSubmit.score,
+          detail: pendingSubmit.detail
+        });
+        if (res.ok) {
+          if (csFeedback) csFeedback.textContent = `🎉 LOGGED AT #${res.rank || 1} ON THE ${res.shared ? 'CLOUD' : 'LOCAL'} BOARD!`;
+          btnCsSubmit.textContent = '✓ POSTED!';
+          setTimeout(() => {
+            if (csModal) csModal.classList.add('hidden');
+            openModal(pendingSubmit.game, res.entry.id);
+          }, 550);
+        } else {
+          if (csFeedback) csFeedback.textContent = res.message || 'Could not post score.';
+          btnCsSubmit.disabled = false;
+          btnCsSubmit.textContent = '🏆 POST SCORE';
+        }
+      });
+      if (btnCsShare) btnCsShare.addEventListener('click', async () => {
+        if (!pendingSubmit) return;
+        const msg = await shareScore(pendingSubmit.game, pendingSubmit.score, pendingSubmit.label);
+        if (csFeedback) csFeedback.textContent = `📤 ${msg}`;
+      });
+      if (btnCsClose) btnCsClose.addEventListener('click', () => csModal && csModal.classList.add('hidden'));
+      if (csModal) csModal.addEventListener('click', (e) => { if (e.target === csModal) csModal.classList.add('hidden'); });
 
       function renderModalTable() {
         if (!tbody) return;
@@ -3739,7 +3884,7 @@
         renderModalTable();
       }));
 
-      return { getSavedName, setSavedName, fetchGame, fetchOverall, submit, promptAndSubmit, openModal, escapeHtml, getNextRival, updateRivalBadge };
+      return { getSavedName, setSavedName, fetchGame, fetchOverall, submit, promptAndSubmit, shareScore, openModal, escapeHtml, getNextRival, updateRivalBadge };
     })();
 
     /* ==========================================================================
@@ -6260,10 +6405,18 @@
       };
     })();
 
-    /* Expose core audio & leaderboard bridges for modular arcade pages (Pages 6-10) */
+    /* Expose core audio, haptics & leaderboard bridges for modular arcade pages */
     window.AudioEngine = AudioEngine;
     window.SuiteLeaderboard = SuiteLeaderboard;
     window.ArcadePages = window.ArcadePages || {};
+    window.haptic = function (ms = 12) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+    };
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.arcade-pad-btn, .whack-hole, .home-card')) {
+        window.haptic(10);
+      }
+    }, { passive: true });
     window.playSuiteVoice = function (src) {
       if (!src || AudioEngine.isMuted()) return;
       try {
@@ -6274,13 +6427,13 @@
       } catch (_) {}
     };
   </script>
-  <script src="games/flappy-diver.js?v=13"></script>
-  <script src="games/frogger.js?v=13"></script>
-  <script src="games/whack.js?v=13"></script>
-  <script src="games/invaders.js?v=13"></script>
-  <script src="games/packer.js?v=13"></script>
-  <script src="games/retiring.js?v=13"></script>
-  <script src="games/nightshift.js?v=13"></script>
+  <script src="games/flappy-diver.js?v=14"></script>
+  <script src="games/frogger.js?v=14"></script>
+  <script src="games/whack.js?v=14"></script>
+  <script src="games/invaders.js?v=14"></script>
+  <script src="games/packer.js?v=14"></script>
+  <script src="games/retiring.js?v=14"></script>
+  <script src="games/nightshift.js?v=14"></script>
   <script>
     /* ==========================================================================
        MULTI-PAGE HASH ROUTER & MOBILE AUDIO UNLOCK
@@ -6323,6 +6476,18 @@
         const homeDrip = document.getElementById('home-drip-status');
         const navDrip = document.getElementById('nav-drip-pct');
         if (homeDrip && navDrip) homeDrip.textContent = `OIL: ${navDrip.textContent}`;
+
+        const champEl = document.getElementById('home-champ-banner');
+        if (champEl && window.SuiteLeaderboard && SuiteLeaderboard.fetchOverall) {
+          SuiteLeaderboard.fetchOverall().then(res => {
+            const top = res && res.entries && res.entries[0];
+            if (top) {
+              champEl.textContent = `👑 CHIEF LOCKMASTER: ${top.name} (${top.score.toLocaleString()} PTS)`;
+            } else {
+              champEl.textContent = '👑 CHIEF LOCKMASTER: UNCLAIMED — BE #1!';
+            }
+          }).catch(() => {});
+        }
       }
 
       if (brandHomeLink) brandHomeLink.addEventListener('click', () => { location.hash = '#home'; });
@@ -6345,6 +6510,7 @@
 
       function go(page) {
         if (!PAGES.includes(page)) page = 'home';
+        document.body.classList.toggle('on-home', page === 'home');
         tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-page') === page));
         panels.forEach(p => p.classList.toggle('active', p.getAttribute('data-page') === page));
         if (page === 'home') refreshHomeBadges();
@@ -6369,17 +6535,34 @@
       window.addEventListener('pointerdown', unlockOnce);
       window.addEventListener('keydown', unlockOnce);
 
+      // Restore saved mute preference across sessions
+      const MUTE_KEY = 'ji_lockmaster_muted';
+      try {
+        if (localStorage.getItem(MUTE_KEY) === '1') {
+          AudioEngine.setMuted(true);
+          muteBtn.textContent = '🔇';
+        }
+      } catch (_) {}
+
       muteBtn.addEventListener('click', () => {
         const next = !AudioEngine.isMuted();
         AudioEngine.setMuted(next);
         muteBtn.textContent = next ? '🔇' : '🔊';
+        try { localStorage.setItem(MUTE_KEY, next ? '1' : '0'); } catch (_) {}
       });
 
       if (!window.location.hash) history.replaceState(null, '', '#home');
       go(currentHashPage());
 
-      /* ==================== PWA SERVICE WORKER & INSTALL PROMPT ==================== */
+      /* ==================== PWA SERVICE WORKER, AUTO-UPDATE TOAST & INSTALL PROMPT ==================== */
+      const swToast = document.getElementById('sw-update-toast');
+      if (swToast) swToast.addEventListener('click', () => location.reload());
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        let hadController = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadController && swToast) swToast.classList.remove('hidden');
+          hadController = true;
+        });
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
 

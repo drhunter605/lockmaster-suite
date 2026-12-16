@@ -1,8 +1,8 @@
 {
   "name": "JI LOCKMASTER — Inland Navigation & Morale Suite",
   "short_name": "JI LOCKMASTER",
-  "description": "Inland Navigation & Morale Suite: Lockmaster, Drip Pan Tamagotchi, Lock Operator Boxing, Cart Simulator, and Lock Master Meeting Simulator.",
-  "start_url": "/#lockmaster",
+  "description": "JI Lockhouse Arcade: 12 mobile-ready Inland Navigation & Morale games with shared cloud leaderboards.",
+  "start_url": "/#home",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",

@@ -21,6 +21,7 @@
   const goStats = document.getElementById('diver-go-stats');
   const btnGoRetry = document.getElementById('btn-diver-go-retry');
   const btnGoLog = document.getElementById('btn-diver-go-log');
+  const btnGoShare = document.getElementById('btn-diver-go-share');
 
   const BEST_KEY = 'ji_lockmaster_best_diver';
   let best = Number(localStorage.getItem(BEST_KEY) || 0);
@@ -779,6 +780,19 @@
     const pts = Math.max(score, lastRunScore, best);
     if (window.SuiteLeaderboard) {
       window.SuiteLeaderboard.promptAndSubmit('diver', pts, `${pts} gates cleared`, 'Flappy Diver');
+    }
+  });
+  if (btnGoShare) btnGoShare.addEventListener('click', async () => {
+    btnGoShare.blur();
+    const pts = Math.max(score, lastRunScore, best);
+    if (window.SuiteLeaderboard && window.SuiteLeaderboard.shareScore) {
+      const msg = await window.SuiteLeaderboard.shareScore(
+        'diver',
+        pts,
+        'Flappy Diver',
+        `🤿 I cleared ${pts} gates in Flappy Diver before J or Joe denied my overtime & flashlight! Beat me: https://lockmaster-suite.vercel.app/#diver`
+      );
+      setTicker(`📤 ${msg}`);
     }
   });
   if (goModal) goModal.addEventListener('click', (e) => {
