@@ -17,6 +17,10 @@
   const btnStart = document.getElementById('btn-diver-start');
   const btnLog = document.getElementById('btn-diver-log');
   const btnKick = document.getElementById('btn-diver-kick');
+  const goModal = document.getElementById('diver-gameover-modal');
+  const goStats = document.getElementById('diver-go-stats');
+  const btnGoRetry = document.getElementById('btn-diver-go-retry');
+  const btnGoLog = document.getElementById('btn-diver-go-log');
 
   const BEST_KEY = 'ji_lockmaster_best_diver';
   let best = Number(localStorage.getItem(BEST_KEY) || 0);
@@ -127,6 +131,7 @@
     spawnTimer = 0.6;
     catfishTimer = 3.5;
     crashMsg = '';
+    if (goModal) goModal.classList.add('hidden');
     if (scoreEl) scoreEl.textContent = '0';
     state = startPlaying ? 'playing' : 'ready';
     if (startPlaying) {
@@ -210,6 +215,8 @@
     crashMsg = reason || QUIPS_CRASH[Math.floor(Math.random() * QUIPS_CRASH.length)];
     setTicker(crashMsg);
     sfxCrash();
+    if (goStats) goStats.textContent = `GATES: ${score}  ·  BEST: ${best}`;
+    if (goModal) goModal.classList.remove('hidden');
   }
 
   function update(dt) {
@@ -757,11 +764,27 @@
     }
   });
 
+  if (btnGoRetry) btnGoRetry.addEventListener('click', () => {
+    btnGoRetry.blur();
+    reset(true);
+  });
+  if (btnGoLog) btnGoLog.addEventListener('click', () => {
+    btnGoLog.blur();
+    const pts = Math.max(score, lastRunScore, best);
+    if (window.SuiteLeaderboard) {
+      window.SuiteLeaderboard.promptAndSubmit('diver', pts, `${pts} gates cleared`, 'Flappy Diver');
+    }
+  });
+  if (goModal) goModal.addEventListener('click', (e) => {
+    if (e.target === goModal) goModal.classList.add('hidden');
+  });
+
   window.ArcadePages = window.ArcadePages || {};
   window.ArcadePages.diver = {
     setActive(flag) {
       active = !!flag;
       lastTs = performance.now();
+      if (!active && goModal) goModal.classList.add('hidden');
       if (active) {
         if (window.SuiteLeaderboard) window.SuiteLeaderboard.fetchGame('diver').then(() => window.SuiteLeaderboard.updateRivalBadge('diver', Math.max(score, lastRunScore), btnLog, tickerEl));
         render();

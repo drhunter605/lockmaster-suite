@@ -1,8 +1,9 @@
-const CACHE_NAME = 'ji-lockmaster-v11';
+const CACHE_NAME = 'ji-lockmaster-v12';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/assets/j_or_joe.jpg',
   '/games/flappy-diver.js',
   '/games/frogger.js',
   '/games/whack.js',
