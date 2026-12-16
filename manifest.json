@@ -1,0 +1,25 @@
+{
+  "name": "JI LOCKMASTER — Inland Navigation & Morale Suite",
+  "short_name": "JI LOCKMASTER",
+  "description": "Inland Navigation & Morale Suite: Lockmaster, Drip Pan Tamagotchi, Lock Operator Boxing, Cart Simulator, and Lock Master Meeting Simulator.",
+  "start_url": "/#lockmaster",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

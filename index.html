@@ -1,0 +1,3983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>JI LOCKMASTER — Inland Navigation &amp; Morale Suite</title>
+  <!-- PWA Icons & Manifest (iPhone & Android Add-to-Home-Screen Support) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-dark: #b45309;
+      --danger: #ef4444;
+      --ok-green: #22c55e;
+      --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Consolas", "Courier New", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #090e1a;
+      color: var(--slate-200);
+      font-family: var(--font-ui);
+      min-height: 100vh;
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); }
+    .mt-8 { margin-top: 8px; }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    #app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--slate-900);
+      border-left: 3px solid #050811;
+      border-right: 3px solid #050811;
+      box-shadow: 0 0 42px rgba(0, 0, 0, 0.75);
+    }
+
+    /* ==================== TOP INDUSTRIAL HEADER ==================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #273449 0%, #162032 100%);
+      border-bottom: 3px solid #050811;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ji-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+      color: #0f172a;
+      font-weight: 900;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0f172a;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    .title-main { color: #ffffff; }
+    .title-sub { color: #cbd5e1; font-size: 11px; }
+
+    .hazard-divider {
+      width: 44px;
+      height: 22px;
+      border: 2px solid #090e1a;
+      background: repeating-linear-gradient(
+        -55deg,
+        var(--amber) 0px,
+        var(--amber) 7px,
+        #0f172a 7px,
+        #0f172a 14px
+      );
+      flex-shrink: 0;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-left: auto;
+    }
+
+    .nav-tab {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      padding: 6px 8px;
+      border-radius: 4px;
+      background: var(--slate-900);
+      border: 2px solid var(--slate-700);
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .nav-tab:hover {
+      background: var(--slate-800);
+      color: #fff;
+    }
+
+    .nav-tab.active {
+      color: var(--amber-light);
+      border-color: var(--amber);
+      background: #172033;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+    }
+
+    .nav-tab.drip-critical {
+      border-color: var(--danger);
+      color: #fca5a5;
+      animation: tabPulse 0.8s infinite alternate;
+    }
+
+    @keyframes tabPulse {
+      from { box-shadow: 0 0 4px rgba(239, 68, 68, 0.4); }
+      to { box-shadow: 0 0 14px rgba(239, 68, 68, 0.95); }
+    }
+
+    .mute-btn {
+      background: var(--slate-900);
+      border: 2px solid var(--slate-700);
+      color: #fff;
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .mute-btn:hover { border-color: var(--amber); }
+
+    .overflow-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #991b1b;
+      border-bottom: 2px solid #f87171;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      animation: bannerBlink 1s infinite alternate;
+    }
+
+    @keyframes bannerBlink {
+      from { background: #7f1d1d; }
+      to { background: #b91c1c; }
+    }
+
+    .banner-action {
+      color: #0f172a;
+      background: var(--amber-light);
+      padding: 4px 10px;
+      border-radius: 3px;
+      text-decoration: none;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    /* ==================== MAIN VIEWPORT & RIVETED PANEL ==================== */
+    .viewport {
+      flex: 1;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-panel {
+      display: none;
+      flex-direction: column;
+      background: var(--slate-800);
+      border: 3px solid var(--slate-600);
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 2px #0a101d, 0 8px 24px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .page-panel.active { display: flex; }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(180deg, #2a3950 0%, #1c2738 100%);
+      border-bottom: 3px solid #090e1a;
+      padding: 6px 10px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.8px;
+      color: #f8fafc;
+      text-align: center;
+      padding: 3px 10px;
+      background: var(--slate-900);
+      border: 2px solid var(--slate-600);
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .hazard-strip {
+      flex: 1;
+      height: 15px;
+      min-width: 14px;
+      border: 2px solid #090e1a;
+      background: repeating-linear-gradient(
+        -55deg,
+        var(--amber) 0px,
+        var(--amber) 8px,
+        #0f172a 8px,
+        #0f172a 16px
+      );
+    }
+
+    /* ==================== INDUSTRIAL BUTTONS ==================== */
+    .btn-industrial {
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+      padding: 10px 14px;
+      border-radius: 4px;
+      border: 2px solid #090e1a;
+      cursor: pointer;
+      text-transform: uppercase;
+      user-select: none;
+      transition: transform 0.06s, filter 0.1s;
+    }
+
+    .btn-industrial:active:not(:disabled) { transform: translateY(2px); }
+    .btn-industrial:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+      color: #0f172a;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #78350f;
+    }
+
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.07); }
+
+    .btn-steel {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      color: #f8fafc;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #0f172a;
+    }
+
+    .btn-steel:hover:not(:disabled) {
+      background: linear-gradient(180deg, #5b6d85 0%, #3d4d63 100%);
+    }
+
+    .btn-dark {
+      background: var(--slate-900);
+      color: #cbd5e1;
+      border-color: var(--slate-600);
+    }
+
+    .btn-dark.active-toggle {
+      background: #451a03;
+      color: #fcd34d;
+      border-color: var(--amber);
+    }
+
+    .btn-sm { padding: 8px 10px; font-size: 11.5px; }
+    .btn-xl { padding: 12px 16px; font-size: 13.5px; }
+
+    .industrial-input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--slate-900);
+      border: 2px solid var(--slate-600);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 3px;
+    }
+
+    .industrial-input:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    /* ==================== PAGE 1: LOCKMASTER ==================== */
+    .lockmaster-stage {
+      background: #131d2e;
+      border-bottom: 3px solid #090e1a;
+      padding: 12px 14px 0 14px;
+    }
+
+    .stage-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .character-tag { display: flex; flex-direction: column; }
+    .char-name {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--amber-light);
+    }
+    .char-role {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--slate-400);
+    }
+
+    .speech-bubble {
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 10px 14px;
+      border: 3px solid #0f172a;
+      border-radius: 6px;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+      max-width: 480px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+    }
+
+    .speech-bubble.pop { animation: bubblePop 0.2s ease; }
+    @keyframes bubblePop {
+      0% { transform: scale(0.94); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .portrait-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    #lm-portrait-canvas {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      display: block;
+      image-rendering: pixelated;
+      border: 2px solid var(--slate-700);
+      border-bottom: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tap-hint {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid var(--slate-600);
+      border-radius: 3px;
+      padding: 3px 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #cbd5e1;
+      pointer-events: none;
+    }
+
+    .tts-hud {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid var(--slate-600);
+      border-radius: 4px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .tts-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: #86efac;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok-green);
+      box-shadow: 0 0 6px var(--ok-green);
+    }
+
+    .status-dot.speaking {
+      background: var(--amber-light);
+      box-shadow: 0 0 8px var(--amber-light);
+    }
+
+    .soundboard-controls {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .primary-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .primary-row .btn-gold {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .custom-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      background: var(--slate-900);
+      border: 2px dashed var(--slate-600);
+      border-radius: 4px;
+    }
+
+    .phrase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 7px;
+    }
+
+    .phrase-btn {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 9px 9px;
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      color: #f1f5f9;
+      border: 2px solid #090e1a;
+      border-radius: 4px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 0 #090e1a;
+      cursor: pointer;
+    }
+
+    .phrase-btn:hover { border-color: var(--amber); }
+    .phrase-btn:active { transform: translateY(2px); }
+    .phrase-btn.active-phrase {
+      border-color: var(--amber);
+      background: #422006;
+      color: #fde68a;
+    }
+
+    /* ==================== PAGE 2: DRIP PAN ==================== */
+    .drip-stage-wrap {
+      position: relative;
+      background: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      min-height: 410px;
+    }
+
+    #drip-canvas {
+      width: 100%;
+      max-width: 840px;
+      height: auto;
+      display: block;
+      border: 2px solid var(--slate-700);
+      border-radius: 4px;
+      image-rendering: pixelated;
+    }
+
+    .drip-hud-left,
+    .drip-hud-right {
+      position: absolute;
+      top: 68px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 240px;
+      z-index: 3;
+    }
+
+    .drip-hud-left { left: 22px; }
+    .drip-hud-right { right: 22px; }
+
+    .telemetry-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--slate-600);
+      border-radius: 5px;
+      padding: 9px 11px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .tele-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--slate-400);
+    }
+
+    .tele-val {
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+    }
+
+    .tele-val.big { font-size: 18px; }
+    .tele-val.green { color: var(--ok-green); }
+    .tele-val.amber { color: var(--amber-light); }
+    .tele-val.red { color: #f87171; }
+    .tele-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--slate-400);
+      margin-top: 3px;
+    }
+
+    .tele-health-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .seg-bar {
+      flex: 1;
+      height: 14px;
+      background: #090e1a;
+      border: 1px solid var(--slate-600);
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2px;
+      padding: 2px;
+    }
+
+    .seg-cell { background: #1e293b; }
+    .seg-cell.on-green { background: #22c55e; }
+    .seg-cell.on-amber { background: #f59e0b; }
+    .seg-cell.on-red { background: #ef4444; }
+
+    .drip-footer-note {
+      padding: 9px 12px;
+      background: var(--slate-900);
+      border-top: 2px solid #090e1a;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--slate-400);
+    }
+
+    /* ==================== PAGE 3 & 4: CANVAS GAMES ==================== */
+    .boxing-arena-wrap,
+    .cart-canvas-wrap {
+      position: relative;
+      background: #0b1120;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px;
+    }
+
+    #boxing-canvas,
+    #cart-canvas {
+      width: 100%;
+      max-width: 840px;
+      height: auto;
+      display: block;
+      border: 2px solid var(--slate-700);
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 14, 26, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 5;
+    }
+
+    .overlay-card {
+      background: var(--slate-800);
+      border: 3px solid var(--amber);
+      border-radius: 6px;
+      padding: 16px 18px;
+      max-width: 510px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+    }
+
+    .overlay-card h3 {
+      margin: 0 0 8px 0;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      color: var(--amber-light);
+    }
+
+    .overlay-card p {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+
+    .controls-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #94a3b8;
+      background: var(--slate-900);
+      border: 1px solid var(--slate-700);
+      padding: 7px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .controls-hint code { color: #fcd34d; font-weight: 800; }
+
+    .boxing-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--slate-900);
+      border-top: 3px solid #050811;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arcade-btn {
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 12px;
+      padding: 12px 10px;
+      min-width: 78px;
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
+      color: #f8fafc;
+      border: 2px solid #090e1a;
+      border-radius: 5px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #090e1a;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .arcade-btn:active,
+    .arcade-btn.pressed {
+      transform: translateY(2px);
+      filter: brightness(1.18);
+      border-color: var(--amber);
+    }
+
+    .arcade-btn.btn-punch {
+      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    }
+
+    .arcade-btn.btn-star {
+      background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+      color: #0f172a;
+    }
+
+    .arcade-btn.btn-star.ready {
+      animation: starGlow 0.7s infinite alternate;
+    }
+
+    @keyframes starGlow {
+      from { box-shadow: 0 0 6px rgba(251, 191, 36, 0.5), 0 3px 0 #78350f; }
+      to { box-shadow: 0 0 18px rgba(251, 191, 36, 1), 0 3px 0 #78350f; }
+    }
+
+    /* ==================== PAGE 4: CART SIMULATOR ==================== */
+    .kart-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--slate-900);
+      border-bottom: 2px solid #050811;
+    }
+
+    .kart-bar-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--slate-400);
+    }
+
+    .kart-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .kart-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      background: var(--slate-800);
+      border: 2px solid var(--slate-700);
+      border-radius: 4px;
+      color: #f1f5f9;
+      cursor: pointer;
+      text-align: left;
+      flex: 1;
+      min-width: 155px;
+    }
+
+    .kart-btn.active {
+      border-color: var(--amber);
+      background: #272a1e;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+    }
+
+    .kart-swatch {
+      width: 16px;
+      height: 26px;
+      border-radius: 3px;
+      border: 2px solid #090e1a;
+      flex-shrink: 0;
+    }
+
+    .kart-swatch.yellow { background: #facc15; }
+    .kart-swatch.red { background: #ef4444; }
+    .kart-swatch.silver { background: linear-gradient(135deg, #f8fafc, #94a3b8, #ffffff); }
+
+    .kart-info {
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-mono);
+      line-height: 1.2;
+    }
+
+    .kart-info strong { font-size: 11.5px; }
+    .kart-info small { font-size: 10px; color: var(--slate-400); }
+
+    .cart-hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--slate-900);
+      border-top: 3px solid #050811;
+    }
+
+    .cart-hud-left,
+    .cart-hud-right {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cart-hud-left { align-items: flex-start; }
+    .cart-hud-right { align-items: flex-end; }
+
+    .hud-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .hud-lbl { font-size: 10.5px; font-weight: 800; color: var(--slate-400); }
+    .hud-val { font-size: 16px; font-weight: 900; color: #fff; }
+    .hud-val.gold { color: var(--amber-light); }
+
+    .touch-pad { display: flex; gap: 6px; }
+    .touch-btn { min-width: 84px; padding: 13px 10px; }
+    .btn-accel { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); }
+    .btn-brake { background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%); }
+
+    .cart-tire-hud {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #0b1120;
+      border: 2px solid var(--slate-700);
+      border-radius: 5px;
+      padding: 6px 10px;
+    }
+
+    .tire-status-list {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tire-row { display: flex; gap: 5px; }
+    .tire-ok { color: #22c55e; }
+    .tire-blown { color: #f87171; animation: tireBlink 0.7s infinite alternate; }
+    .sep { color: #475569; }
+    @keyframes tireBlink { from { opacity: 0.65; } to { opacity: 1; } }
+
+    /* ==================== PAGE 5: MEETING (LOCK MASTER SIMULATOR) ==================== */
+    .meeting-stage-wrap {
+      position: relative;
+      background: #0b1120;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+
+    #meeting-canvas {
+      width: 100%;
+      max-width: 840px;
+      height: auto;
+      display: block;
+      border: 2px solid var(--slate-700);
+      image-rendering: pixelated;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .meeting-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--slate-900);
+      border-top: 3px solid #050811;
+    }
+
+    .meeting-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .meeting-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+    }
+
+    /* Incoming Email Popup centered on the Computer Monitor */
+    .email-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -56%);
+      width: 310px;
+      max-width: calc(100% - 32px);
+      background: #0f172a;
+      border: 3px solid var(--amber);
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.82);
+      z-index: 6;
+      overflow: hidden;
+      animation: toastSlide 0.2s ease-out;
+    }
+
+    @keyframes toastSlide {
+      from { transform: translate(-50%, -64%) scale(0.95); opacity: 0; }
+      to { transform: translate(-50%, -56%) scale(1); opacity: 1; }
+    }
+
+    .email-toast-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      border-bottom: 2px solid #334155;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--amber-light);
+    }
+
+    .email-toast-body {
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+    }
+
+    .email-from {
+      font-size: 11px;
+      color: var(--slate-400);
+      margin-bottom: 3px;
+    }
+
+    .email-subj {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .email-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-email-x,
+    .btn-email-check {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 18px;
+      padding: 8px 0;
+      border: 2px solid #090e1a;
+      border-radius: 5px;
+      cursor: pointer;
+      color: #ffffff;
+      user-select: none;
+    }
+
+    .btn-email-x {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 3px 0 #7f1d1d;
+    }
+
+    .btn-email-check {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 3px 0 #14532d;
+    }
+
+    .btn-email-x:active,
+    .btn-email-check:active {
+      transform: translateY(2px);
+    }
+
+    /* ==================== INSTALL APP / SHORTCUT PROMPT ==================== */
+    .install-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 14, 26, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .install-card {
+      background: var(--slate-800);
+      border: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 18px 20px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+    }
+
+    .install-card h3 {
+      margin: 6px 0 8px 0;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      color: var(--amber-light);
+    }
+
+    .install-card p {
+      margin: 0 0 14px 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--slate-200);
+    }
+
+    .install-icon-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      border: 2px solid var(--amber);
+      margin: 0 auto 6px auto;
+      display: block;
+    }
+
+    .install-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .install-btns button { flex: 1; }
+
+    /* ==================== MOBILE-FIRST (360px - 860px) ==================== */
+    @media (max-width: 860px) {
+      .hazard-divider { display: none; }
+      .main-nav { width: 100%; justify-content: space-between; margin-left: 0; }
+      .nav-tab { flex: 1; text-align: center; padding: 6px 4px; font-size: 10.5px; }
+      .panel-title { font-size: 12px; padding: 2px 8px; }
+      .drip-stage-wrap { flex-direction: column; min-height: auto; }
+      .drip-hud-left, .drip-hud-right { position: static; width: 100%; max-width: 840px; }
+      .boxing-controls { justify-content: center; }
+      .ctrl-group { width: 100%; justify-content: center; }
+      .arcade-btn { flex: 1; min-width: 68px; padding: 13px 6px; font-size: 11px; }
+      .cart-hud-bar { justify-content: center; }
+      .cart-hud-left, .cart-hud-right { width: 100%; align-items: center; }
+      .touch-pad { width: 100%; }
+      .touch-btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP HEADER & MULTI-PAGE NAV -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <div class="ji-badge" aria-label="JI Logo">JI</div>
+        <div class="brand-title">
+          <span class="title-main">JI LOCKMASTER</span>
+          <span class="title-sub">— INLAND NAVIGATION &amp; MORALE SUITE</span>
+        </div>
+      </div>
+      <div class="hazard-divider" aria-hidden="true"></div>
+      <nav class="main-nav" role="tablist" aria-label="Suite Pages">
+        <a href="#lockmaster" class="nav-tab active" data-page="lockmaster" role="tab">[1. LOCKMASTER]</a>
+        <a href="#drip-pan" class="nav-tab" data-page="drip-pan" role="tab">
+          [2. DRIP PAN (<span id="nav-drip-pct">0%</span><span id="nav-drip-warn" class="hidden"> ⚠️</span>)]
+        </a>
+        <a href="#boxing" class="nav-tab" data-page="boxing" role="tab">[3. BOXING]</a>
+        <a href="#cart-sim" class="nav-tab" data-page="cart-sim" role="tab">[4. CART SIM]</a>
+        <a href="#meeting" class="nav-tab" data-page="meeting" role="tab">[5. MEETING]</a>
+      </nav>
+      <button id="mute-btn" class="mute-btn" title="Toggle Audio">🔊</button>
+    </header>
+
+    <!-- GLOBAL OVERFLOW ALERT BANNER -->
+    <div id="global-overflow-banner" class="overflow-banner hidden" role="alert">
+      <span>⚠️ DRIP PAN OVERFLOWING ON THE FLOOR! (-25% SANITY)</span>
+      <a href="#drip-pan" class="banner-action">[ GO DEPLOY PIG MATS ]</a>
+    </div>
+
+    <!-- APP INSTALL / HOME SCREEN SHORTCUT PROMPT -->
+    <div id="install-modal" class="install-modal hidden" role="dialog" aria-label="Install JI Lockmaster App">
+      <div class="install-card">
+        <img src="assets/icon-192.png" alt="JI App Icon" class="install-icon-preview" />
+        <h3>INSTALL JI LOCKMASTER APP?</h3>
+        <p id="install-desc">
+          Add <strong>JI LOCKMASTER</strong> to your Home Screen for full-screen mobile play, instant launch, and offline access!
+        </p>
+        <div class="install-btns">
+          <button id="btn-install-now" class="btn-industrial btn-gold">[ ADD SHORTCUT ]</button>
+          <button id="btn-install-later" class="btn-industrial btn-steel">[ NOT NOW ]</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="viewport">
+      <!-- ==================== PAGE 1: THE LOCKMASTER ==================== -->
+      <section id="page-lockmaster" class="page-panel active" data-page="lockmaster">
+        <div class="panel-header">
+          <div class="hazard-strip"></div>
+          <h2 class="panel-title">PAGE 1: THE LOCKMASTER</h2>
+          <div class="hazard-strip"></div>
+        </div>
+
+        <div class="lockmaster-stage">
+          <div class="stage-meta">
+            <div class="character-tag">
+              <span class="char-name">THE LOCKMASTER</span>
+              <span class="char-role">LOCK VETERAN · CLICK HIM TO INTERRUPT</span>
+            </div>
+            <div class="speech-bubble" id="lm-speech-bubble" aria-live="polite">
+              <span id="lm-speech-text">(Looking at his phone... click him to talk)</span>
+            </div>
+          </div>
+
+          <div class="portrait-wrap">
+            <canvas id="lm-portrait-canvas" width="640" height="340" title="Click The Lockmaster"></canvas>
+            <div class="tap-hint" id="lm-tap-hint">CLICK LOCKMASTER</div>
+            <div class="tts-hud">
+              <canvas id="lm-wave-canvas" width="144" height="32"></canvas>
+              <div class="tts-status">
+                <span class="status-dot" id="lm-status-dot"></span>
+                <span id="lm-status-label">STUDIO VOICE READY</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="soundboard-controls">
+          <div class="primary-row">
+            <button id="btn-consult-lm" class="btn-industrial btn-gold">CONSULT LOCKMASTER</button>
+            <button id="btn-toggle-custom" class="btn-industrial btn-steel">ADD CUSTOM PHRASE [+]</button>
+          </div>
+
+          <div id="custom-phrase-panel" class="custom-panel hidden">
+            <input type="text" id="custom-phrase-input" class="industrial-input" maxlength="120" placeholder="Type a custom Lockmaster line..." />
+            <button id="btn-speak-custom" class="btn-industrial btn-gold btn-sm">SPEAK NOW</button>
+            <button id="btn-save-custom" class="btn-industrial btn-steel btn-sm">ADD TO DECK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: DRIP PAN TAMAGOTCHI ==================== -->
+      <section id="page-drip-pan" class="page-panel" data-page="drip-pan">
+        <div class="panel-header">
+          <div class="hazard-strip"></div>
+          <h2 class="panel-title">PAGE 2: DRIP PAN TAMAGOTCHI</h2>
+          <div class="hazard-strip"></div>
+        </div>
+
+        <div class="drip-stage-wrap">
+          <canvas id="drip-canvas" width="840" height="390"></canvas>
+
+          <div class="drip-hud-left">
+            <div class="telemetry-card">
+              <div class="tele-label">STATION SANITY / HEALTH:</div>
+              <div class="tele-health-row">
+                <span id="dp-health-pct" class="tele-val green">100%</span>
+                <div id="dp-health-bar" class="seg-bar"></div>
+              </div>
+              <div class="tele-label mt-8">DRIP PAN LEVEL:</div>
+              <div id="dp-level-text" class="tele-val big">0% (NOMINAL)</div>
+            </div>
+            <button id="btn-empty-pan" class="btn-industrial btn-gold btn-xl">[ EMPTY DRIP PAN ]</button>
+          </div>
+
+          <div class="drip-hud-right">
+            <div class="telemetry-card">
+              <div class="tele-label">TIMER UNTIL OVERFLOW:</div>
+              <div id="dp-timer-text" class="tele-val big mono">05:00</div>
+              <div class="tele-label mt-8">PANS EMPTIED STREAK:</div>
+              <div id="dp-streak-text" class="tele-val big">0</div>
+              <div id="dp-rate-text" class="tele-sub">RATE: 0.20 L/min</div>
+            </div>
+            <button id="btn-pig-mats" class="btn-industrial btn-steel btn-xl" disabled>[ DEPLOY PIG MATS ]</button>
+            <button id="btn-demo-speed" class="btn-industrial btn-dark btn-sm">[ DEMO SPEED (10X): OFF ]</button>
+          </div>
+        </div>
+
+        <div class="drip-footer-note">
+          ⚙️ Oil fills continuously in real time across all tabs. Each new pan rolls a random overflow timer under 10 minutes (1:00–9:59).
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: DEFEAT THE LOCK OPERATOR ==================== -->
+      <section id="page-boxing" class="page-panel" data-page="boxing">
+        <div class="panel-header">
+          <div class="hazard-strip"></div>
+          <h2 class="panel-title">PAGE 3: DEFEAT THE LOCK OPERATOR</h2>
+          <div class="hazard-strip"></div>
+        </div>
+
+        <div class="boxing-arena-wrap">
+          <canvas id="boxing-canvas" width="840" height="430"></canvas>
+
+          <div id="boxing-overlay" class="game-overlay">
+            <div class="overlay-card">
+              <h3 id="boxing-overlay-title">DEFEAT THE LOCK OPERATOR</h3>
+              <p id="boxing-overlay-desc">
+                Watch his <strong>Eye Glint</strong> (Haymaker) and <strong>Double-Glove Wind-Up</strong> (Uppercut).
+                Dodge &amp; counter to earn Stars for the <strong>STAR UPPERCUT!</strong>
+              </p>
+              <div class="controls-hint">
+                Keyboard: <code>A/D</code> or <code>←/→</code> Dodge · <code>S/↓</code> Duck · <code>Space</code> Block · <code>Z/X</code> Jab/Hook · <code>Enter</code> Star Uppercut
+              </div>
+              <button id="btn-boxing-start" class="btn-industrial btn-gold btn-xl">[ STEP INTO THE RING ]</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="boxing-controls">
+          <div class="ctrl-group">
+            <button class="arcade-btn" data-box-action="dodgeL">[DODGE L]</button>
+            <button class="arcade-btn" data-box-action="dodgeR">[DODGE R]</button>
+            <button class="arcade-btn" data-box-action="duck">[DUCK]</button>
+            <button class="arcade-btn" data-box-action="block">[BLOCK]</button>
+          </div>
+          <div class="ctrl-group">
+            <button class="arcade-btn btn-punch" data-box-action="jab">[LEFT JAB]</button>
+            <button class="arcade-btn btn-punch" data-box-action="hook">[RIGHT HOOK]</button>
+            <button class="arcade-btn btn-star" id="btn-star-uppercut" data-box-action="star">[STAR UPPERCUT!]</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: CART SIMULATOR ==================== -->
+      <section id="page-cart-sim" class="page-panel" data-page="cart-sim">
+        <div class="panel-header">
+          <div class="hazard-strip"></div>
+          <h2 class="panel-title">PAGE 4: CART SIMULATOR</h2>
+          <div class="hazard-strip"></div>
+        </div>
+
+        <div class="kart-bar">
+          <span class="kart-bar-label">GARAGE (KEYS 1 / 2 / 3):</span>
+          <div class="kart-selector">
+            <button class="kart-btn active" data-kart="yellow">
+              <span class="kart-swatch yellow"></span>
+              <span class="kart-info">
+                <strong>[1] SAFETY YELLOW (1.0x)</strong>
+                <small>Slowest · High Grip · Steady V-Block</small>
+              </span>
+            </button>
+            <button class="kart-btn" data-kart="red">
+              <span class="kart-swatch red"></span>
+              <span class="kart-info">
+                <strong>[2] FOREMAN RED (1.75x)</strong>
+                <small>Fast · Sporty Loose Rear</small>
+              </span>
+            </button>
+            <button class="kart-btn" data-kart="silver">
+              <span class="kart-swatch silver"></span>
+              <span class="kart-info">
+                <strong>[3] UNREGULATED SILVER (3.0x)</strong>
+                <small>Fastest · Uncontrollable Chaos</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cart-canvas-wrap">
+          <canvas id="cart-canvas" width="840" height="380"></canvas>
+
+          <div id="cart-overlay" class="game-overlay">
+            <div class="overlay-card">
+              <h3 id="cart-overlay-title">LOCK WALL CART SIMULATOR</h3>
+              <p id="cart-overlay-desc">
+                Complete back-and-forth lock wall &amp; <strong>V-Block Miter Gate</strong> inspection runs before the shift clock runs out!
+                Faster karts earn bigger score multipliers + a <strong>Clean Run Bonus</strong> for 0 blown tires.
+              </p>
+              <div class="controls-hint">
+                Keyboard: <code>WASD</code> / <code>Arrows</code> · <code>1/2/3</code> Switch Kart · Mobile: Multi-Touch Pads Below
+              </div>
+              <button id="btn-cart-start" class="btn-industrial btn-gold btn-xl">[ START INSPECTION SHIFT ]</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cart-hud-bar">
+          <div class="cart-hud-left">
+            <div class="hud-readout">
+              <span class="hud-lbl">SPEED:</span>
+              <span id="cart-speed" class="hud-val">0 MPH</span>
+              <span class="hud-lbl" style="margin-left:8px;">SHIFT CLOCK:</span>
+              <span id="cart-clock" class="hud-val mono">01:30</span>
+            </div>
+            <div class="touch-pad">
+              <button class="arcade-btn touch-btn" data-cart-input="left">[STEER L]</button>
+              <button class="arcade-btn touch-btn" data-cart-input="right">[STEER R]</button>
+            </div>
+          </div>
+
+          <div class="cart-tire-hud">
+            <canvas id="tire-schematic-canvas" width="54" height="68"></canvas>
+            <div class="tire-status-list">
+              <div class="hud-lbl">4-TIRE HEALTH:</div>
+              <div class="tire-row">
+                <span id="tire-fl" class="tire-ok">FL: OK</span>
+                <span class="sep">|</span>
+                <span id="tire-fr" class="tire-ok">FR: OK</span>
+              </div>
+              <div class="tire-row">
+                <span id="tire-rl" class="tire-ok">RL: OK</span>
+                <span class="sep">|</span>
+                <span id="tire-rr" class="tire-ok">RR: OK</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cart-hud-right">
+            <div class="hud-readout">
+              <span class="hud-lbl">RUNS:</span>
+              <span id="cart-runs" class="hud-val">0</span>
+              <span class="hud-lbl" style="margin-left:8px;">SCORE:</span>
+              <span id="cart-score" class="hud-val gold">0</span>
+            </div>
+            <div class="touch-pad">
+              <button class="arcade-btn touch-btn btn-accel" data-cart-input="accel">[ACCEL]</button>
+              <button class="arcade-btn touch-btn btn-brake" data-cart-input="brake">[BRAKE]</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 5: MEETING (LOCK MASTER SIMULATOR) ==================== -->
+      <section id="page-meeting" class="page-panel" data-page="meeting">
+        <div class="panel-header">
+          <div class="hazard-strip"></div>
+          <h2 class="panel-title">PAGE 5: MEETING — LOCK MASTER SIMULATOR</h2>
+          <div class="hazard-strip"></div>
+        </div>
+
+        <div class="meeting-stage-wrap">
+          <canvas id="meeting-canvas" width="840" height="410" title="Tap the phone to toggle speakerphone"></canvas>
+
+          <!-- Incoming Email Popup (Red X to Ignore, Green Check triggers Phone Meeting!) -->
+          <div id="email-toast" class="email-toast hidden" role="dialog" aria-label="Incoming Email">
+            <div class="email-toast-head">
+              <span>📧 NEW EMAIL</span>
+              <span id="email-toast-badge">INBOX</span>
+            </div>
+            <div class="email-toast-body">
+              <div id="email-from" class="email-from">FROM: PETE (DAY SHIFT)</div>
+              <div id="email-subj" class="email-subj">URGENT: Quick 5-min sync?</div>
+              <div class="email-actions">
+                <button id="btn-email-x" class="btn-email-x" title="Ignore / Delete Email">✖</button>
+                <button id="btn-email-check" class="btn-email-check" title="Accept (Triggers Phone Meeting!)">✔</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="meeting-controls">
+          <div class="meeting-actions">
+            <button id="btn-meeting-toggle" class="btn-industrial btn-gold">[ LOOK AT LANDLINE ]</button>
+            <button id="btn-meeting-nod" class="btn-industrial btn-steel">[ SAY "COPY THAT" ]</button>
+            <button id="btn-meeting-static" class="btn-industrial btn-dark">[ FAKE BAD SIGNAL ]</button>
+          </div>
+          <div class="meeting-telemetry">
+            <div class="hud-readout">
+              <span class="hud-lbl">AVOIDED STREAK:</span>
+              <span id="meeting-streak" class="hud-val" style="color:#4ade80;">0</span>
+            </div>
+            <div class="hud-readout">
+              <span class="hud-lbl">BEST:</span>
+              <span id="meeting-best" class="hud-val gold">0</span>
+            </div>
+            <div class="hud-readout">
+              <span class="hud-lbl">CALL:</span>
+              <span id="meeting-clock" class="hud-val mono">00:00</span>
+            </div>
+            <div class="hud-readout">
+              <span class="hud-lbl">ENGAGED:</span>
+              <span id="meeting-engaged" class="hud-val gold">100%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       NOTEPAD-FRIENDLY CONFIGURATION BLOCK
+       Edit catchphrases, drip pan timer bounds, or kart physics tuning here!
+       ========================================================================== */
+    const LOCKMASTER_CONFIG = {
+      catchphrases: [
+        "Ask Pete.",
+        "Tell Dave.",
+        "Tell Carol.",
+        "Email me, I'll forget.",
+        "Did you ask literally anyone else first?",
+        "That sounds like a day-shift problem.",
+        "Go check with the guy on the other wall.",
+        "Put it on a sticky note and lose it.",
+        "I'm on break—go find Pete.",
+        "Not my lock, not my problem.",
+        "Talk to Dave, I didn't see nothing.",
+        "Have Carol handle that, I'm busy.",
+        "Write it in the logbook so nobody reads it.",
+        "Ask me again next shift.",
+        "Sounds like a you problem.",
+        "I'm about to head into a meeting—ask Pete.",
+        "Put in a FEMS ticket and pray.",
+        "We've always done it that way, don't touch it.",
+        "Wait till Monday, I'm not dealing with that.",
+        "Check the binder—nobody knows where it is though.",
+        "Did you try ignoring it until next shift?",
+        "Yeah, I'm gonna pretend I didn't hear that.",
+        "Take a picture and text Dave.",
+        "That's above my pay grade, talk to Carol."
+      ],
+      minWalkAwayClicks: 4, // Min clicks before Lockmaster gets a phone call & walks away
+      maxWalkAwayClicks: 8, // Max clicks before Lockmaster gets a phone call & walks away
+      minDripSeconds: 60,   // Minimum random drip pan fill time (1m 00s)
+      maxDripSeconds: 599,  // Maximum random drip pan fill time (9m 59s, strictly under 10 min)
+      shiftDurationSeconds: 90, // Cart Simulator inspection shift duration
+      karts: {
+        yellow: {
+          name: "SAFETY YELLOW",
+          bodyColor: "#facc15",
+          trimColor: "#ca8a04",
+          maxSpeed: 195,
+          accel: 245,
+          brake: 330,
+          turnRate: 3.2,
+          dryGrip: 8.8,
+          snowGrip: 3.8,
+          fishtail: 0.0,
+          mphScale: 0.095,
+          scoreMultiplier: 1.0
+        },
+        red: {
+          name: "FOREMAN RED",
+          bodyColor: "#ef4444",
+          trimColor: "#b91c1c",
+          maxSpeed: 300,
+          accel: 395,
+          brake: 285,
+          turnRate: 3.7,
+          dryGrip: 4.6,
+          snowGrip: 1.4,
+          fishtail: 0.3,
+          mphScale: 0.105,
+          scoreMultiplier: 1.75
+        },
+        silver: {
+          name: "UNREGULATED SILVER",
+          bodyColor: "#e2e8f0",
+          trimColor: "#64748b",
+          maxSpeed: 460,
+          accel: 700,
+          brake: 205,
+          turnRate: 5.5,
+          dryGrip: 1.35,
+          snowGrip: 0.2,
+          fishtail: 2.5,
+          mphScale: 0.112,
+          scoreMultiplier: 3.0
+        }
+      }
+    };
+
+    /* ==========================================================================
+       EMBEDDED 16-BIT ARTWORK (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    const ART_DATA = {"lockmasterBg": "assets/lockmaster_bg.webp", "lockmasterChar": "assets/lockmaster_char.webp", "lockmasterWalk": "assets/lockmaster_walk.webp", "dripPan": "assets/drip_pan.webp", "boxingArena": "assets/boxing_arena.webp", "boxingBoss": "assets/boxing_boss.webp", "bossWindup": "assets/boss_windup.webp", "bossHit": "assets/boss_hit.webp", "boxingPlayer": "assets/boxing_player.webp", "playerPunch": "assets/player_punch.webp", "kartYellow": "assets/kart_yellow.webp", "kartRed": "assets/kart_red.webp", "kartSilver": "assets/kart_silver.webp", "meetingPC": "assets/meeting_pc.webp", "meetingLandline": "assets/meeting_landline.webp"};
+    const ART_IMG = {};
+    Object.keys(ART_DATA).forEach(k => {
+      const img = new Image();
+      img.src = ART_DATA[k];
+      ART_IMG[k] = img;
+    });
+
+    const VOICE_CLIPS = {
+      "Ask Pete.": "assets/audio/p01.mp3",
+      "Tell Dave.": "assets/audio/p02.mp3",
+      "Tell Carol.": "assets/audio/p03.mp3",
+      "Email me, I'll forget.": "assets/audio/p04.mp3",
+      "Did you ask literally anyone else first?": "assets/audio/p05.mp3",
+      "That sounds like a day-shift problem.": "assets/audio/p06.mp3",
+      "Go check with the guy on the other wall.": "assets/audio/p07.mp3",
+      "Put it on a sticky note and lose it.": "assets/audio/p08.mp3",
+      "I'm on break—go find Pete.": "assets/audio/p09.mp3",
+      "Not my lock, not my problem.": "assets/audio/p10.mp3",
+      "Talk to Dave, I didn't see nothing.": "assets/audio/p11.mp3",
+      "Have Carol handle that, I'm busy.": "assets/audio/p12.mp3",
+      "Write it in the logbook so nobody reads it.": "assets/audio/p13.mp3",
+      "Ask me again next shift.": "assets/audio/p14.mp3",
+      "Sounds like a you problem.": "assets/audio/p15.mp3",
+      "I'm about to head into a meeting—ask Pete.": "assets/audio/p16.mp3",
+      "Put in a FEMS ticket and pray.": "assets/audio/p17.mp3",
+      "We've always done it that way, don't touch it.": "assets/audio/p18.mp3",
+      "Wait till Monday, I'm not dealing with that.": "assets/audio/p19.mp3",
+      "Check the binder—nobody knows where it is though.": "assets/audio/p20.mp3",
+      "Did you try ignoring it until next shift?": "assets/audio/p21.mp3",
+      "Yeah, I'm gonna pretend I didn't hear that.": "assets/audio/p22.mp3",
+      "Take a picture and text Dave.": "assets/audio/p23.mp3",
+      "That's above my pay grade, talk to Carol.": "assets/audio/p24.mp3",
+      "I gotta take this.": "assets/audio/walkaway.mp3",
+      "Copy that.": "assets/audio/nod01.mp3",
+      "Sounds good.": "assets/audio/nod02.mp3",
+      "Yeah, email me that.": "assets/audio/nod03.mp3",
+      "Uh-huh, got it.": "assets/audio/nod04.mp3",
+      "10-4, still here.": "assets/audio/nod05.mp3"
+    };
+    const voicePlayer = new Audio();
+    voicePlayer.preload = 'auto';
+
+    /* ==========================================================================
+       WEB AUDIO API SYNTHESIZER & SPEECH SYNTHESIS MANAGER
+       ========================================================================== */
+    const AudioEngine = (function () {
+      let ctx = null;
+      let muted = false;
+      let speechUnlocked = false;
+
+      function unlock() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (!speechUnlocked && 'speechSynthesis' in window) {
+          speechUnlocked = true;
+          try {
+            window.speechSynthesis.getVoices();
+          } catch (_) {}
+        }
+        return ctx;
+      }
+
+      function tone(freq, duration, type = 'square', gainVal = 0.12, endFreq = null, delay = 0) {
+        if (muted) return;
+        const ac = unlock();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+        }
+        g.gain.setValueAtTime(gainVal, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      function noise(duration, gainVal = 0.14, filterFreq = 1200, filterType = 'bandpass', delay = 0) {
+        if (muted) return;
+        const ac = unlock();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const len = Math.max(1, Math.floor(ac.sampleRate * duration));
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        const filter = ac.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFreq, now);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(gainVal, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ac.destination);
+        src.start(now);
+        src.stop(now + duration + 0.01);
+      }
+
+      return {
+        unlock,
+        isMuted: () => muted,
+        setMuted(v) {
+          muted = !!v;
+          if (muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        },
+        radioSquelch(isEnd = false) {
+          noise(0.055, 0.13, isEnd ? 2000 : 2800, 'highpass');
+          tone(isEnd ? 640 : 1040, 0.05, 'triangle', 0.07, isEnd ? 460 : 780);
+        },
+        phoneRing() {
+          for (let i = 0; i < 2; i++) {
+            const d = i * 0.28;
+            tone(1318, 0.09, 'sine', 0.11, 1318, d);
+            tone(1568, 0.09, 'sine', 0.11, 1568, d + 0.09);
+          }
+        },
+        staticGlitch() {
+          noise(0.35, 0.18, 2200, 'bandpass', 0);
+          tone(180, 0.12, 'sawtooth', 0.08, 90, 0.05);
+          noise(0.25, 0.15, 3100, 'highpass', 0.22);
+        },
+        emailDing() {
+          tone(880, 0.08, 'sine', 0.1, 880, 0);
+          tone(1174, 0.14, 'sine', 0.1, 1174, 0.08);
+        },
+        emailDismiss() {
+          tone(380, 0.08, 'triangle', 0.08, 190, 0);
+        },
+        // Peanuts / Charlie Brown Teacher Muted-Trombone "Wah-Wah-Waaah" Syllable
+        peanutsSyllable(baseFreq, duration, isQuestion = false, delay = 0) {
+          if (muted) return;
+          const ac = unlock();
+          if (!ac) return;
+          const now = ac.currentTime + delay;
+
+          const osc = ac.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(baseFreq * 0.94, now);
+          osc.frequency.linearRampToValueAtTime(baseFreq * (isQuestion ? 1.18 : 1.04), now + duration * 0.45);
+          osc.frequency.linearRampToValueAtTime(baseFreq * (isQuestion ? 1.24 : 0.84), now + duration);
+
+          // Plunger-mute resonant formant filter ("WAAAH")
+          const filter = ac.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.setValueAtTime(4.8, now);
+          filter.frequency.setValueAtTime(280, now);
+          filter.frequency.exponentialRampToValueAtTime(1180, now + duration * 0.34);
+          filter.frequency.exponentialRampToValueAtTime(320, now + duration);
+
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.24, now + 0.03);
+          gain.gain.setValueAtTime(0.22, now + duration * 0.65);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+        plip() {
+          tone(520, 0.08, 'sine', 0.08, 1180);
+          tone(920, 0.05, 'sine', 0.04, 420, 0.04);
+        },
+        emptyPan() {
+          noise(0.2, 0.14, 700, 'lowpass');
+          tone(220, 0.12, 'triangle', 0.12, 110);
+          tone(523, 0.11, 'square', 0.08, 659, 0.09);
+          tone(784, 0.16, 'square', 0.08, 784, 0.2);
+        },
+        overflowAlarm() {
+          for (let i = 0; i < 3; i++) {
+            tone(220, 0.18, 'sawtooth', 0.14, 175, i * 0.24);
+            tone(440, 0.18, 'square', 0.08, 390, i * 0.24);
+          }
+        },
+        pigMats() {
+          noise(0.18, 0.12, 1500, 'bandpass');
+          tone(330, 0.1, 'triangle', 0.08, 495, 0.06);
+          tone(495, 0.14, 'triangle', 0.08, 660, 0.16);
+        },
+        bell() {
+          tone(1046, 0.65, 'sine', 0.18, 1040);
+          tone(1568, 0.55, 'triangle', 0.1, 1560);
+        },
+        whoosh() { noise(0.1, 0.1, 900, 'bandpass'); },
+        punchHit(heavy = false) {
+          noise(heavy ? 0.16 : 0.09, heavy ? 0.24 : 0.15, heavy ? 420 : 700, 'lowpass');
+          tone(heavy ? 140 : 190, heavy ? 0.18 : 0.1, 'sawtooth', heavy ? 0.2 : 0.14, 48);
+        },
+        block() {
+          tone(280, 0.07, 'square', 0.1, 160);
+          noise(0.05, 0.08, 1800, 'highpass');
+        },
+        telegraph() {
+          tone(1320, 0.08, 'square', 0.09, 1760);
+          tone(1760, 0.1, 'square', 0.07, 2200, 0.07);
+        },
+        starEarned() {
+          tone(587, 0.09, 'square', 0.1, 587, 0);
+          tone(880, 0.09, 'square', 0.1, 880, 0.08);
+          tone(1174, 0.18, 'square', 0.11, 1174, 0.16);
+        },
+        starUppercut() {
+          tone(220, 0.26, 'sawtooth', 0.16, 1100);
+          noise(0.22, 0.2, 600, 'lowpass', 0.05);
+        },
+        knockdown() {
+          tone(120, 0.35, 'sawtooth', 0.2, 35);
+          noise(0.28, 0.22, 300, 'lowpass');
+        },
+        countBeep() { tone(660, 0.11, 'square', 0.1, 660); },
+        koFanfare(win = true) {
+          const notes = win ? [523, 659, 784, 1046] : [392, 349, 311, 261];
+          notes.forEach((n, idx) => tone(n, 0.16, 'square', 0.11, n, idx * 0.13));
+        },
+        tirePop() {
+          tone(160, 0.07, 'sawtooth', 0.28, 40);
+          noise(0.06, 0.32, 950, 'lowpass');
+          noise(0.55, 0.16, 4200, 'highpass', 0.05);
+        },
+        skid() { noise(0.08, 0.05, 1900, 'bandpass'); },
+        checkpoint() {
+          tone(523, 0.08, 'triangle', 0.09, 659);
+          tone(784, 0.12, 'triangle', 0.09, 1046, 0.07);
+        },
+        stranded() {
+          tone(294, 0.2, 'sawtooth', 0.14, 240, 0);
+          tone(240, 0.2, 'sawtooth', 0.14, 196, 0.2);
+          tone(196, 0.4, 'sawtooth', 0.14, 110, 0.4);
+        },
+        speakLockmaster(text, onStart, onEnd) {
+          this.radioSquelch(false);
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            this.radioSquelch(true);
+            if (onEnd) onEnd();
+          };
+
+          if (muted) {
+            if (onStart) onStart();
+            setTimeout(finish, 950);
+            return;
+          }
+
+          // 1. Play studio-quality deep monotone MP3 clip if available (100% consistent on iOS/Android/PC!)
+          const clipUrl = VOICE_CLIPS[text];
+          if (clipUrl) {
+            try {
+              voicePlayer.pause();
+              voicePlayer.src = clipUrl;
+              voicePlayer.currentTime = 0;
+              voicePlayer.onended = finish;
+              voicePlayer.onerror = finish;
+              if (onStart) onStart();
+              const playPromise = voicePlayer.play();
+              if (playPromise && playPromise.catch) {
+                playPromise.catch(finish);
+              }
+              setTimeout(finish, 6000);
+              return;
+            } catch (_) {}
+          }
+
+          // 2. Fallback to browser SpeechSynthesis for custom user-typed phrases
+          if ('speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance(text);
+              const voices = window.speechSynthesis.getVoices();
+              if (voices.length) {
+                const scoreVoice = (v) => {
+                  const n = (v.name || '').toLowerCase();
+                  const l = (v.lang || '').toLowerCase();
+                  let s = 0;
+                  if (l.startsWith('en-us')) s += 30;
+                  else if (l.startsWith('en')) s += 20;
+                  if (/(guy|christopher|eric|davis|david|andrew|roger|steffan|bruce|fred|aaron|arthur|alex|daniel|george|mark|male)/i.test(n)) s += 50;
+                  if (/(natural|online|enhanced|premium)/i.test(n)) s += 15;
+                  if (/(zira|samantha|victoria|karen|aria|jenny|michelle|ana|female|girl|woman|susan|hazel|linda)/i.test(n)) s -= 80;
+                  return s;
+                };
+                utter.voice = voices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+              }
+              utter.rate = 0.85;
+              utter.pitch = 0.52;
+              utter.volume = 1.0;
+              utter.onstart = () => { if (onStart) onStart(); };
+              utter.onend = finish;
+              utter.onerror = finish;
+              if (onStart) onStart();
+              window.speechSynthesis.speak(utter);
+              setTimeout(finish, Math.max(1600, Math.min(6500, text.length * 85 + 950)));
+              return;
+            } catch (_) {}
+          }
+
+          // 3. Deep baritone retro fallback
+          if (onStart) onStart();
+          const syl = Math.min(14, Math.max(4, Math.floor(text.length / 4)));
+          for (let i = 0; i < syl; i++) {
+            const f = 88 + ((text.charCodeAt((i * 2) % text.length) % 5) * 14);
+            tone(f, 0.09, 'sawtooth', 0.09, f * 0.88, i * 0.11);
+          }
+          setTimeout(finish, syl * 110 + 220);
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       PAGE 1: THE LOCKMASTER (#lockmaster) — Fisher-Yates Shuffle Deck
+       ========================================================================== */
+    const LockmasterPage = (function () {
+      const phrases = LOCKMASTER_CONFIG.catchphrases.slice();
+      let deck = [];
+      let lastSpoken = null;
+      let isSpeaking = false;
+      let activePage = true;
+
+      function rollWalkAwayClicks() {
+        const min = Math.max(2, LOCKMASTER_CONFIG.minWalkAwayClicks || 4);
+        const max = Math.max(min, LOCKMASTER_CONFIG.maxWalkAwayClicks || 8);
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      // Phone / Walk-away state machine: 'phone' | 'talking' | 'ringing' | 'walking' | 'away' | 'returning'
+      let lmMode = 'phone';
+      let clickCount = 0;
+      let clicksUntilCall = rollWalkAwayClicks();
+      let walkOffsetX = 0;
+      let lastFrameTs = performance.now();
+
+      const portraitCanvas = document.getElementById('lm-portrait-canvas');
+      const pCtx = portraitCanvas.getContext('2d');
+      const waveCanvas = document.getElementById('lm-wave-canvas');
+      const wCtx = waveCanvas.getContext('2d');
+
+      const speechBubble = document.getElementById('lm-speech-bubble');
+      const speechText = document.getElementById('lm-speech-text');
+      const tapHint = document.getElementById('lm-tap-hint');
+      const statusDot = document.getElementById('lm-status-dot');
+      const statusLabel = document.getElementById('lm-status-label');
+      const voiceSelect = document.getElementById('lm-voice-select');
+      const btnConsult = document.getElementById('btn-consult-lm');
+      const btnToggleCustom = document.getElementById('btn-toggle-custom');
+      const customPanel = document.getElementById('custom-phrase-panel');
+      const customInput = document.getElementById('custom-phrase-input');
+      const btnSpeakCustom = document.getElementById('btn-speak-custom');
+      const btnSaveCustom = document.getElementById('btn-save-custom');
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window) || !voiceSelect) return;
+        const voices = window.speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+        if (!voices.length) return;
+        const prev = voiceSelect.value;
+        voiceSelect.innerHTML = '<option value="">VOICE: AUTO (DEEP MALE)</option>';
+        voices.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.name;
+          opt.textContent = v.name.replace(/Microsoft |Google |Online \(Natural\) - /g, '');
+          voiceSelect.appendChild(opt);
+        });
+        if (prev) voiceSelect.value = prev;
+      }
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      function refillDeck() {
+        deck = phrases.slice();
+        // Fisher-Yates shuffle
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        // Prevent back-to-back repeat across reshuffles
+        if (deck.length > 1 && deck[deck.length - 1] === lastSpoken) {
+          const swapIdx = Math.floor(Math.random() * (deck.length - 1));
+          [deck[deck.length - 1], deck[swapIdx]] = [deck[swapIdx], deck[deck.length - 1]];
+        }
+      }
+
+      function callLockmasterBack() {
+        lmMode = 'returning';
+        clickCount = 0;
+        clicksUntilCall = rollWalkAwayClicks();
+        speechText.textContent = '(Walking back over, still checking his phone...)';
+        tapHint.textContent = 'CLICK LOCKMASTER';
+        btnConsult.textContent = 'CONSULT LOCKMASTER';
+      }
+
+      function triggerPhoneWalkAway() {
+        lmMode = 'ringing';
+        document.querySelectorAll('.phrase-btn.active-phrase').forEach(b => b.classList.remove('active-phrase'));
+        AudioEngine.phoneRing();
+
+        speechText.textContent = '"Hold on—I gotta take this."';
+        speechBubble.classList.remove('pop');
+        void speechBubble.offsetWidth;
+        speechBubble.classList.add('pop');
+
+        setTimeout(() => {
+          if (lmMode !== 'ringing') return;
+          AudioEngine.speakLockmaster(
+            "I gotta take this.",
+            () => {
+              isSpeaking = true;
+              statusDot.classList.add('speaking');
+              statusLabel.textContent = 'ON A CALL';
+            },
+            () => {
+              isSpeaking = false;
+              statusDot.classList.remove('speaking');
+              statusLabel.textContent = 'STEPPED AWAY';
+              lmMode = 'walking';
+            }
+          );
+        }, 420);
+      }
+
+      function drawFromDeck() {
+        if (lmMode === 'away') {
+          callLockmasterBack();
+          return;
+        }
+        if (lmMode === 'ringing' || lmMode === 'walking' || lmMode === 'returning') {
+          return;
+        }
+
+        clickCount += 1;
+        if (clickCount >= clicksUntilCall) {
+          triggerPhoneWalkAway();
+          return;
+        }
+
+        if (deck.length === 0) refillDeck();
+        const line = deck.pop();
+        lastSpoken = line;
+        triggerPhrase(line);
+      }
+
+      function triggerPhrase(text) {
+        speechText.textContent = `"${text}"`;
+        speechBubble.classList.remove('pop');
+        void speechBubble.offsetWidth;
+        speechBubble.classList.add('pop');
+
+        lmMode = 'talking';
+        AudioEngine.speakLockmaster(
+          text,
+          () => {
+            isSpeaking = true;
+            statusDot.classList.add('speaking');
+            statusLabel.textContent = 'TTS TRANSMITTING';
+          },
+          () => {
+            isSpeaking = false;
+            statusDot.classList.remove('speaking');
+            statusLabel.textContent = 'TTS SYNTH READY';
+            if (lmMode === 'talking') lmMode = 'phone';
+          }
+        );
+      }
+
+      btnConsult.addEventListener('click', drawFromDeck);
+      portraitCanvas.addEventListener('click', drawFromDeck);
+
+      btnToggleCustom.addEventListener('click', () => {
+        const open = customPanel.classList.toggle('hidden') === false;
+        btnToggleCustom.textContent = open ? 'ADD CUSTOM PHRASE [-]' : 'ADD CUSTOM PHRASE [+]';
+        if (open) customInput.focus();
+      });
+
+      btnSpeakCustom.addEventListener('click', () => {
+        const val = customInput.value.trim();
+        if (!val) return;
+        if (lmMode === 'away') callLockmasterBack();
+        triggerPhrase(val);
+      });
+
+      btnSaveCustom.addEventListener('click', () => {
+        const val = customInput.value.trim();
+        if (!val) return;
+        phrases.push(val);
+        deck.unshift(val);
+        customInput.value = '';
+        if (lmMode === 'away') callLockmasterBack();
+        triggerPhrase(val);
+      });
+
+      customInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') btnSpeakCustom.click();
+      });
+
+      function updateWalk(dt) {
+        if (lmMode === 'walking') {
+          walkOffsetX += 210 * dt;
+          if (walkOffsetX > 440) {
+            walkOffsetX = 440;
+            lmMode = 'away';
+            speechText.textContent = '(He walked off taking a phone call. Click to call him back.)';
+            tapHint.textContent = 'CLICK TO CALL BACK';
+            btnConsult.textContent = 'CALL LOCKMASTER BACK';
+          }
+        } else if (lmMode === 'returning') {
+          walkOffsetX -= 230 * dt;
+          if (walkOffsetX <= 0) {
+            walkOffsetX = 0;
+            lmMode = 'phone';
+            speechText.textContent = '(Back on his phone... click him to interrupt)';
+            statusLabel.textContent = 'TTS SYNTH READY';
+          }
+        }
+      }
+
+      function drawPortrait(t) {
+        const ctx = pCtx;
+        const W = portraitCanvas.width;
+        const H = portraitCanvas.height;
+        ctx.imageSmoothingEnabled = false;
+
+        // 1. Stationary River Lock Wall Background (NEVER moves when Lockmaster walks away!)
+        const bg = ART_IMG.lockmasterBg;
+        if (bg && bg.complete && bg.naturalWidth > 0) {
+          ctx.drawImage(bg, 0, 0, W, H);
+        } else {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        if (lmMode === 'away') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+          ctx.fillRect(140, 128, 360, 74);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(140, 128, 360, 74);
+          ctx.fillStyle = '#fcd34d';
+          ctx.font = 'bold 15px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('LOCKMASTER WALKED AWAY ON A CALL', 320, 158);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'bold 12px Consolas, monospace';
+          ctx.fillText('[ CLICK PORTRAIT TO CALL HIM BACK ]', 320, 182);
+          return;
+        }
+
+        // 2. Foreground Transparent Lockmaster Sprite (walks independently across stationary background!)
+        const isWalking = lmMode === 'walking' || lmMode === 'returning';
+        const walkBob = isWalking ? Math.abs(Math.sin(t * 14)) * -10 : 0;
+        const talkBob = isSpeaking ? Math.sin(t * 18) * 3 : Math.sin(t * 2) * 1.2;
+        const ringShake = lmMode === 'ringing' ? Math.sin(t * 50) * 2.5 : 0;
+
+        const spr = (lmMode === 'walking' && ART_IMG.lockmasterWalk && ART_IMG.lockmasterWalk.complete && ART_IMG.lockmasterWalk.naturalWidth > 0)
+          ? ART_IMG.lockmasterWalk
+          : ART_IMG.lockmasterChar;
+
+        ctx.save();
+        ctx.translate(Math.round(W / 2 + walkOffsetX + ringShake), Math.round(H + walkBob + talkBob + 6));
+        if (lmMode === 'returning') {
+          ctx.scale(-1, 1); // Face left while walking back in!
+        }
+
+        if (spr && spr.complete && spr.naturalWidth > 0) {
+          const dh = Math.round(H * 0.96);
+          const dw = Math.round(dh * (spr.naturalWidth / spr.naturalHeight));
+          ctx.drawImage(spr, -dw / 2, -dh, dw, dh);
+        }
+        ctx.restore();
+
+        // Phone ring glow & indicator when incoming call triggers
+        if (lmMode === 'ringing') {
+          const glow = Math.sin(t * 24) > 0 ? 'rgba(34, 197, 94, 0.55)' : 'rgba(245, 158, 11, 0.55)';
+          const rg = ctx.createRadialGradient(W / 2 + 65, H - 90, 8, W / 2 + 65, H - 90, 75);
+          rg.addColorStop(0, glow);
+          rg.addColorStop(1, 'rgba(34, 197, 94, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(W / 2 + 65, H - 90, 75, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(W / 2 + 12, H - 152, 136, 26);
+          ctx.strokeStyle = '#fcd34d'; ctx.lineWidth = 2;
+          ctx.strokeRect(W / 2 + 12, H - 152, 136, 26);
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 14px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('📞 RING! RING!', W / 2 + 80, H - 134);
+        }
+
+        if (isSpeaking) {
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(4, 4, W - 8, H - 8);
+        }
+      }
+
+      function drawWave(t) {
+        const W = waveCanvas.width;
+        const H = waveCanvas.height;
+        wCtx.fillStyle = '#0f172a';
+        wCtx.fillRect(0, 0, W, H);
+        const bars = 24;
+        for (let i = 0; i < bars; i++) {
+          const cd = 1 - Math.abs(i - bars / 2) / (bars / 2);
+          const amp = isSpeaking
+            ? 3 + Math.abs(Math.sin(t * 18 + i * 0.7)) * 12 * (0.4 + cd)
+            : 2 + Math.abs(Math.sin(t * 2.5 + i * 0.4)) * 2 * cd;
+          const h = Math.max(2, Math.floor(amp * 2));
+          wCtx.fillStyle = isSpeaking ? '#f59e0b' : '#22c55e';
+          wCtx.fillRect(4 + i * 6, Math.floor((H - h) / 2), 4, h);
+        }
+      }
+
+      refillDeck();
+
+      function loop(ts) {
+        const dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+        lastFrameTs = ts;
+        if (activePage) {
+          updateWalk(dt);
+          drawPortrait(ts * 0.001);
+          drawWave(ts * 0.001);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      return { setActive(f) { activePage = !!f; lastFrameTs = performance.now(); } };
+    })();
+
+    /* ==========================================================================
+       PAGE 2: DRIP PAN TAMAGOTCHI (#drip-pan) — Always Running in Background
+       ========================================================================== */
+    const DripPanPage = (function () {
+      const PAN_LITERS = 2.0;
+      function rollCycleSeconds() {
+        const min = Math.max(10, LOCKMASTER_CONFIG.minDripSeconds || 60);
+        const max = Math.min(599, LOCKMASTER_CONFIG.maxDripSeconds || 599);
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      const state = {
+        health: 100,
+        level: 0,
+        cycleDuration: rollCycleSeconds(),
+        elapsed: 0,
+        streak: 0,
+        overflowed: false,
+        puddleRadius: 0,
+        demoSpeed: false,
+        lastTick: performance.now(),
+        nextDropIn: 0.8,
+        droplets: [],
+        ripples: [],
+        plips: [],
+        pigFlash: 0
+      };
+
+      let activePage = false;
+
+      const canvas = document.getElementById('drip-canvas');
+      const ctx = canvas.getContext('2d');
+      const navPct = document.getElementById('nav-drip-pct');
+      const navWarn = document.getElementById('nav-drip-warn');
+      const navTab = document.querySelector('.nav-tab[data-page="drip-pan"]');
+      const globalBanner = document.getElementById('global-overflow-banner');
+
+      const elHealthPct = document.getElementById('dp-health-pct');
+      const elHealthBar = document.getElementById('dp-health-bar');
+      const elLevelText = document.getElementById('dp-level-text');
+      const elTimerText = document.getElementById('dp-timer-text');
+      const elStreakText = document.getElementById('dp-streak-text');
+      const elRateText = document.getElementById('dp-rate-text');
+      const btnEmpty = document.getElementById('btn-empty-pan');
+      const btnPig = document.getElementById('btn-pig-mats');
+      const btnDemo = document.getElementById('btn-demo-speed');
+
+      elHealthBar.innerHTML = '';
+      const cells = [];
+      for (let i = 0; i < 10; i++) {
+        const d = document.createElement('div');
+        d.className = 'seg-cell';
+        elHealthBar.appendChild(d);
+        cells.push(d);
+      }
+
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function updateUI() {
+        const pct = Math.min(100, Math.floor(state.level));
+        const crit = pct >= 80 || state.overflowed;
+
+        navPct.textContent = state.overflowed ? 'OVERFLOW!' : `${pct}%`;
+        navWarn.classList.toggle('hidden', !crit);
+        navTab.classList.toggle('drip-critical', crit);
+        globalBanner.classList.toggle('hidden', !(state.overflowed && !activePage));
+
+        elHealthPct.textContent = `${state.health}%`;
+        const col = state.health >= 60 ? 'green' : state.health >= 30 ? 'amber' : 'red';
+        elHealthPct.className = `tele-val ${col}`;
+        const filled = Math.round(state.health / 10);
+        cells.forEach((c, i) => { c.className = 'seg-cell' + (i < filled ? ` on-${col}` : ''); });
+
+        let word = 'NOMINAL', lcol = 'green';
+        if (state.overflowed) { word = 'OVERFLOW!'; lcol = 'red'; }
+        else if (pct >= 80) { word = 'CRITICAL'; lcol = 'red'; }
+        else if (pct >= 50) { word = 'RISING'; lcol = 'amber'; }
+        elLevelText.textContent = `${pct}% (${word})`;
+        elLevelText.className = `tele-val big ${lcol}`;
+
+        const rem = Math.max(0, state.cycleDuration - state.elapsed);
+        elTimerText.textContent = state.overflowed ? '00:00' : fmtTime(rem);
+        elTimerText.className = `tele-val big mono ${crit ? 'red' : ''}`;
+        elStreakText.textContent = String(state.streak);
+
+        const rate = (PAN_LITERS / (state.cycleDuration / 60)) * (state.demoSpeed ? 10 : 1);
+        elRateText.textContent = `RATE: ${rate.toFixed(2)} L/min`;
+
+        btnEmpty.disabled = state.overflowed || state.level < 1;
+        btnPig.disabled = !state.overflowed;
+        btnDemo.textContent = `[ DEMO SPEED (10X): ${state.demoSpeed ? 'ON' : 'OFF'} ]`;
+        btnDemo.classList.toggle('active-toggle', state.demoSpeed);
+      }
+
+      btnEmpty.addEventListener('click', () => {
+        if (state.overflowed) return;
+        AudioEngine.emptyPan();
+        state.streak += 1;
+        state.health = Math.min(100, state.health + 10);
+        state.level = 0;
+        state.elapsed = 0;
+        state.cycleDuration = rollCycleSeconds();
+        state.ripples = [];
+        updateUI();
+      });
+
+      btnPig.addEventListener('click', () => {
+        if (!state.overflowed) return;
+        AudioEngine.pigMats();
+        state.overflowed = false;
+        state.puddleRadius = 0;
+        state.level = 0;
+        state.elapsed = 0;
+        state.cycleDuration = rollCycleSeconds();
+        state.pigFlash = 1.0;
+        if (state.health === 0) state.health = 25;
+        updateUI();
+      });
+
+      btnDemo.addEventListener('click', () => {
+        state.demoSpeed = !state.demoSpeed;
+        updateUI();
+      });
+
+      function step(dt) {
+        const mult = state.demoSpeed ? 10 : 1;
+        if (!state.overflowed) {
+          state.elapsed += dt * mult;
+          state.level = Math.min(100, (state.elapsed / state.cycleDuration) * 100);
+          if (state.level >= 100) {
+            state.overflowed = true;
+            state.level = 100;
+            state.health = Math.max(0, state.health - 25);
+            state.streak = 0;
+            AudioEngine.overflowAlarm();
+            updateUI();
+          }
+        } else {
+          state.puddleRadius = Math.min(1, state.puddleRadius + dt * 0.55);
+        }
+
+        if (state.pigFlash > 0) state.pigFlash = Math.max(0, state.pigFlash - dt * 1.4);
+
+        const dropInt = Math.max(0.28, (state.cycleDuration / 260) / (state.demoSpeed ? 3.5 : 1));
+        state.nextDropIn -= dt;
+        if (state.nextDropIn <= 0) {
+          state.nextDropIn = dropInt;
+          state.droplets.push({ x: 420, y: 118, vy: 40 });
+        }
+
+        const oilSurfY = 318 - (state.level / 100) * 80;
+        for (let i = state.droplets.length - 1; i >= 0; i--) {
+          const d = state.droplets[i];
+          d.vy += 420 * dt;
+          d.y += d.vy * dt;
+          if (d.y >= oilSurfY) {
+            state.droplets.splice(i, 1);
+            state.ripples.push({ r: 4, alpha: 0.9 });
+            state.plips.push({ x: 444 + (Math.random() * 12 - 6), y: oilSurfY - 14, life: 0.7 });
+            if (activePage) AudioEngine.plip();
+          }
+        }
+        for (let i = state.ripples.length - 1; i >= 0; i--) {
+          state.ripples[i].r += 56 * dt;
+          state.ripples[i].alpha -= 1.25 * dt;
+          if (state.ripples[i].alpha <= 0) state.ripples.splice(i, 1);
+        }
+        for (let i = state.plips.length - 1; i >= 0; i--) {
+          state.plips[i].y -= 24 * dt;
+          state.plips[i].life -= dt;
+          if (state.plips[i].life <= 0) state.plips.splice(i, 1);
+        }
+      }
+
+      function draw(t) {
+        const W = canvas.width, H = canvas.height;
+        ctx.imageSmoothingEnabled = false;
+
+        // 16-bit Illustrated Drip Pan Gallery Scene
+        const bg = ART_IMG.dripPan;
+        if (bg && bg.complete && bg.naturalWidth > 0) {
+          ctx.drawImage(bg, 0, 0, W, H);
+        } else {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Flashing Amber Strobe Glow Halos over the two wall beacons (80%+ or overflow)
+        const alarm = state.level >= 80 || state.overflowed;
+        const flash = alarm && Math.sin(t * 14) > 0;
+        if (flash) {
+          [115, 725].forEach(bx => {
+            const g = ctx.createRadialGradient(bx, 64, 8, bx, 64, 92);
+            g.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+            g.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
+            g.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(bx, 64, 92, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Floor Overflow Oil Puddle (spreads around pan base on overflow)
+        if (state.overflowed || state.puddleRadius > 0) {
+          const pr = state.puddleRadius;
+          ctx.fillStyle = 'rgba(18, 12, 8, 0.92)';
+          ctx.beginPath();
+          ctx.ellipse(420, 355, 118 + pr * 210, 18 + pr * 26, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(92, 62, 34, 0.55)';
+          ctx.beginPath();
+          ctx.ellipse(365, 352, 42 + pr * 70, 5 + pr * 7, -0.04, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Rising Dark Glossy Oil Surface inside the Catch Pan rim
+        const frac = state.level / 100;
+        const oilY = 264 - frac * 22;
+        const oilRx = 78 + frac * 18;
+        const oilRy = 13 + frac * 8;
+        if (state.level > 1) {
+          ctx.fillStyle = '#140d08';
+          ctx.beginPath();
+          ctx.ellipse(420, oilY, oilRx, oilRy, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#4a3019';
+          ctx.beginPath();
+          ctx.ellipse(394, oilY - 2, oilRx * 0.34, oilRy * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Ripples on oil surface
+        state.ripples.forEach(r => {
+          ctx.strokeStyle = `rgba(251, 191, 36, ${r.alpha * 0.85})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(420, oilY, r.r, r.r * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Falling oil droplets from overhead brass valve
+        state.droplets.forEach(d => {
+          ctx.fillStyle = '#18100a';
+          ctx.beginPath();
+          ctx.ellipse(d.x, d.y, 5, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#d97706';
+          ctx.fillRect(d.x - 2, d.y - 3, 2, 4);
+        });
+
+        // PLIP! floating popups
+        state.plips.forEach(p => {
+          ctx.fillStyle = '#090e1a';
+          ctx.font = 'bold 16px Consolas, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('PLIP!', Math.floor(p.x) + 1, Math.floor(p.y) + 1);
+          ctx.fillStyle = `rgba(253, 224, 71, ${Math.min(1, p.life * 1.6)})`;
+          ctx.fillText('PLIP!', Math.floor(p.x), Math.floor(p.y));
+        });
+
+        // Pig Mats deployed banner
+        if (state.pigFlash > 0) {
+          ctx.fillStyle = `rgba(15, 23, 42, ${state.pigFlash * 0.85})`;
+          ctx.fillRect(255, 314, 330, 44);
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(255, 314, 330, 44);
+          ctx.fillStyle = '#4ade80';
+          ctx.font = 'bold 15px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('PIG MATS DEPLOYED — SPILL CLEAN!', 420, 342);
+        }
+      }
+
+      let uiAcc = 0;
+      function loop(now) {
+        const dt = Math.min(0.25, (now - state.lastTick) / 1000);
+        state.lastTick = now;
+        step(dt);
+        uiAcc += dt;
+        if (uiAcc >= 0.12) { uiAcc = 0; updateUI(); }
+        if (activePage) draw(now * 0.001);
+        requestAnimationFrame(loop);
+      }
+      updateUI();
+      requestAnimationFrame(loop);
+
+      return { setActive(f) { activePage = !!f; updateUI(); } };
+    })();
+
+    /* ==========================================================================
+       PAGE 3: DEFEAT THE LOCK OPERATOR (#boxing)
+       ========================================================================== */
+    const BoxingPage = (function () {
+      const canvas = document.getElementById('boxing-canvas');
+      const ctx = canvas.getContext('2d');
+      const overlay = document.getElementById('boxing-overlay');
+      const overlayTitle = document.getElementById('boxing-overlay-title');
+      const overlayDesc = document.getElementById('boxing-overlay-desc');
+      const btnStart = document.getElementById('btn-boxing-start');
+      const btnStar = document.getElementById('btn-star-uppercut');
+
+      let activePage = false;
+      let lastTs = performance.now();
+
+      const g = {
+        mode: 'idle', round: 1, clock: 180, shake: 0, hitStop: 0, flashAlpha: 0, banner: '', bannerT: 0,
+        kdCount: 0, kdTimer: 0, mash: 0, bossKDs: 0, playerKDs: 0, popups: [], sparks: [], bursts: [],
+        p: { hp: 100, stamina: 100, stars: 1, state: 'idle', timer: 0, holdBlock: false, dealt: false },
+        b: { hp: 100, state: 'idle', timer: 0, cd: 1.3, dealt: false, stun: 0, glint: 0 }
+      };
+
+      function spawnSparks(x, y, count = 14, color = '#fcd34d') {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 90 + Math.random() * 240;
+          g.sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 60, color, life: 0.35 + Math.random() * 0.25, size: 3 + Math.random() * 4 });
+        }
+      }
+
+      function spawnBurst(x, y, label, color = '#fcd34d') {
+        g.bursts.push({ x, y, label, color, life: 0.34, maxLife: 0.34 });
+      }
+
+      function popup(text, x, y, color = '#fcd34d') { g.popups.push({ text, x, y, color, life: 0.85 }); }
+      function banner(text, dur = 1.4) { g.banner = text; g.bannerT = dur; }
+      function updateStarBtn() {
+        btnStar.classList.toggle('ready', g.p.stars > 0 && g.mode === 'fight');
+        btnStar.textContent = g.p.stars > 0 ? `[STAR UPPERCUT! ★${g.p.stars}]` : '[STAR UPPERCUT!]';
+      }
+
+      function resetMatch() {
+        g.mode = 'fight'; g.round = 1; g.clock = 180; g.bossKDs = 0; g.playerKDs = 0; g.popups = [];
+        g.p = { hp: 100, stamina: 100, stars: 1, state: 'idle', timer: 0, holdBlock: false, dealt: false };
+        g.b = { hp: 100, state: 'idle', timer: 0, cd: 1.2, dealt: false, stun: 0, glint: 0 };
+        overlay.classList.add('hidden');
+        AudioEngine.bell();
+        banner('ROUND 1 — FIGHT!', 1.4);
+        updateStarBtn();
+      }
+
+      function endMatch(win, title, desc) {
+        g.mode = win ? 'win' : 'lose';
+        AudioEngine.koFanfare(win);
+        overlayTitle.textContent = title;
+        overlayDesc.innerHTML = desc;
+        btnStart.textContent = '[ REMATCH ]';
+        overlay.classList.remove('hidden');
+      }
+
+      function nextRound() {
+        g.round += 1;
+        if (g.round > 3) {
+          if (g.p.hp >= g.b.hp) endMatch(true, 'WIN BY DECISION!', 'You outpointed the Lock Operator across 3 rounds!');
+          else endMatch(false, 'LOST BY DECISION', 'The Lock Operator took the decision. Rematch!');
+          return;
+        }
+        g.mode = 'fight'; g.clock = 180; g.bossKDs = 0; g.playerKDs = 0;
+        g.p.hp = Math.min(100, g.p.hp + 25); g.p.stamina = 100;
+        g.b.hp = Math.min(100, g.b.hp + 20); g.b.state = 'idle'; g.b.cd = 1.1;
+        AudioEngine.bell();
+        banner(`ROUND ${g.round} — FIGHT!`, 1.4);
+      }
+
+      function act(action, pressed = true) {
+        if (!activePage) return;
+        if (g.mode === 'kd_player' && pressed) {
+          g.mash += 11;
+          AudioEngine.whoosh();
+          if (g.mash >= 100) {
+            g.mode = 'fight'; g.p.hp = 45; g.p.stamina = 80; g.p.state = 'idle';
+            g.b.state = 'idle'; g.b.cd = 1.2;
+            banner('BACK ON YOUR FEET!', 1.2);
+          }
+          return;
+        }
+        if (g.mode !== 'fight') return;
+
+        if (action === 'block') {
+          g.p.holdBlock = pressed;
+          if (pressed && (g.p.state === 'idle' || g.p.state === 'block')) g.p.state = 'block';
+          else if (!pressed && g.p.state === 'block') g.p.state = 'idle';
+          return;
+        }
+        if (!pressed) return;
+        if (['hit', 'tired', 'jab', 'hook', 'star'].includes(g.p.state)) return;
+
+        if (action === 'dodgeL' || action === 'dodgeR' || action === 'duck') {
+          g.p.state = action; g.p.timer = 0.42; AudioEngine.whoosh();
+        } else if (action === 'jab' || action === 'hook') {
+          const cost = action === 'jab' ? 12 : 17;
+          if (g.p.stamina < cost) { g.p.state = 'tired'; g.p.timer = 0.65; popup('TIRED!', 420, 310, '#f87171'); return; }
+          g.p.stamina -= cost; g.p.state = action; g.p.timer = action === 'jab' ? 0.24 : 0.30; g.p.dealt = false;
+          AudioEngine.whoosh();
+        } else if (action === 'star') {
+          if (g.p.stars <= 0) { popup('NO STARS!', 420, 310, '#94a3b8'); return; }
+          g.p.stars -= 1; g.p.state = 'star'; g.p.timer = 0.45; g.p.dealt = false;
+          AudioEngine.starUppercut();
+          updateStarBtn();
+        }
+      }
+
+      function resolvePlayerPunch(type) {
+        if (g.b.state === 'guard' && type !== 'star') {
+          AudioEngine.block(); popup('BLOCKED!', 420, 165, '#cbd5e1'); return;
+        }
+        const counter = g.b.state.startsWith('tele_') || g.b.stun > 0;
+        let dmg = type === 'jab' ? 8 : type === 'hook' ? 12 : 28;
+        if (counter && type !== 'star') dmg += 5;
+        g.b.hp = Math.max(0, g.b.hp - dmg);
+        g.shake = type === 'star' ? 16 : 7;
+        g.hitStop = type === 'star' ? 0.095 : 0.045;
+        if (type === 'star') g.flashAlpha = 0.55;
+        AudioEngine.punchHit(type === 'star' || counter);
+        spawnSparks(420, 175, type === 'star' ? 28 : 14, type === 'star' ? '#fde047' : '#f8fafc');
+        spawnBurst(420, 175, type === 'star' ? 'STAR KO!' : (counter ? 'CRACK!' : 'POW!'), type === 'star' ? '#fcd34d' : '#fb923c');
+
+        if (type === 'star') popup('STAR UPPERCUT! -28', 420, 145, '#fcd34d');
+        else if (counter) {
+          popup(`COUNTER! -${dmg}`, 420, 155, '#4ade80');
+          if (g.p.stars < 3 && Math.random() < 0.65) {
+            g.p.stars += 1; AudioEngine.starEarned(); popup('+1 STAR ★', 515, 130, '#fcd34d'); updateStarBtn();
+          }
+        } else popup(`-${dmg}`, 420, 165, '#fff');
+
+        g.b.state = 'hit'; g.b.timer = type === 'star' ? 0.58 : 0.28;
+        if (counter) g.b.stun = Math.max(g.b.stun, 0.85);
+
+        if (g.b.hp <= 0) {
+          g.bossKDs += 1; g.mode = 'kd_boss'; g.kdCount = 0; g.kdTimer = 0.85; g.b.state = 'down';
+          AudioEngine.knockdown();
+          banner(g.bossKDs >= 3 ? 'T.K.O.!!' : 'KNOCKDOWN!', 1.4);
+        }
+      }
+
+      function resolveBossSwing(kind) {
+        const dodged =
+          (kind === 'haymaker' && (g.p.state === 'dodgeL' || g.p.state === 'duck')) ||
+          (kind === 'uppercut' && (g.p.state === 'dodgeL' || g.p.state === 'dodgeR')) ||
+          (kind === 'jab' && (g.p.state === 'dodgeL' || g.p.state === 'dodgeR' || g.p.state === 'duck'));
+
+        if (dodged) {
+          popup('DODGED! COUNTER!', 420, 255, '#4ade80');
+          g.b.stun = 1.15;
+          g.p.stamina = Math.min(100, g.p.stamina + 18);
+          return;
+        }
+        if (g.p.state === 'block' && kind !== 'uppercut') {
+          AudioEngine.block();
+          const chip = kind === 'haymaker' ? 6 : 3;
+          g.p.hp = Math.max(1, g.p.hp - chip);
+          g.p.stamina = Math.max(0, g.p.stamina - 14);
+          g.shake = 4; popup(`BLOCKED (-${chip})`, 420, 285, '#cbd5e1'); return;
+        }
+
+        const dmg = kind === 'uppercut' ? 24 : kind === 'haymaker' ? 20 : 11;
+        g.p.hp = Math.max(0, g.p.hp - dmg);
+        g.p.state = 'hit'; g.p.timer = 0.42; g.shake = 12;
+        AudioEngine.punchHit(true);
+        popup(`OUCH! -${dmg}`, 420, 285, '#f87171');
+
+        if (g.p.hp <= 0) {
+          g.playerKDs += 1; g.mode = 'kd_player'; g.kdCount = 0; g.kdTimer = 0.9; g.mash = 0;
+          AudioEngine.knockdown();
+          banner('YOU ARE DOWN! MASH TO GET UP!', 2.0);
+        }
+      }
+
+      function update(dt) {
+        if (g.hitStop > 0) { g.hitStop = Math.max(0, g.hitStop - dt); return; }
+        if (g.flashAlpha > 0) g.flashAlpha = Math.max(0, g.flashAlpha - dt * 2.8);
+        if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 36);
+        if (g.bannerT > 0) g.bannerT = Math.max(0, g.bannerT - dt);
+        for (let i = g.sparks.length - 1; i >= 0; i--) {
+          const sp = g.sparks[i];
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 420 * dt; sp.life -= dt;
+          if (sp.life <= 0) g.sparks.splice(i, 1);
+        }
+        for (let i = g.bursts.length - 1; i >= 0; i--) {
+          g.bursts[i].life -= dt;
+          if (g.bursts[i].life <= 0) g.bursts.splice(i, 1);
+        }
+        for (let i = g.popups.length - 1; i >= 0; i--) {
+          g.popups[i].y -= 32 * dt; g.popups[i].life -= dt;
+          if (g.popups[i].life <= 0) g.popups.splice(i, 1);
+        }
+
+        if (g.mode === 'kd_boss') {
+          g.kdTimer -= dt;
+          if (g.kdTimer <= 0) {
+            g.kdTimer = 0.85; g.kdCount += 1; AudioEngine.countBeep();
+            const rise = g.bossKDs === 1 ? 6 : g.bossKDs === 2 ? 8 : 99;
+            if (g.kdCount >= 10 || (g.bossKDs >= 3 && g.kdCount >= 4)) {
+              endMatch(true, g.bossKDs >= 3 ? 'VICTORY BY T.K.O.!' : 'VICTORY BY K.O.!', 'The Lock Operator is out cold on the lock wall!');
+              return;
+            }
+            if (g.kdCount === rise) {
+              g.mode = 'fight'; g.b.hp = g.bossKDs === 1 ? 65 : 40; g.b.state = 'idle'; g.b.cd = 1.0;
+              banner("HE'S BACK UP!", 1.2);
+            }
+          }
+          return;
+        }
+        if (g.mode === 'kd_player') {
+          g.kdTimer -= dt;
+          if (g.kdTimer <= 0) {
+            g.kdTimer = 0.9; g.kdCount += 1; AudioEngine.countBeep();
+            if (g.kdCount >= 10 || g.playerKDs >= 3) {
+              endMatch(false, 'KNOCKED OUT!', 'The Lock Operator sent you straight to the day shift.');
+            }
+          }
+          return;
+        }
+        if (g.mode === 'round_end') {
+          g.kdTimer -= dt;
+          if (g.kdTimer <= 0) nextRound();
+          return;
+        }
+        if (g.mode !== 'fight') return;
+
+        g.clock -= dt;
+        if (g.clock <= 0) {
+          g.clock = 0; g.mode = 'round_end'; g.kdTimer = 2.0; AudioEngine.bell();
+          banner(`END OF ROUND ${g.round}`, 1.9);
+          return;
+        }
+
+        if (g.p.state === 'idle') g.p.stamina = Math.min(100, g.p.stamina + 26 * dt);
+        else if (g.p.state === 'block') g.p.stamina = Math.min(100, g.p.stamina + 8 * dt);
+        else {
+          g.p.timer -= dt;
+          if (['jab', 'hook', 'star'].includes(g.p.state) && !g.p.dealt && g.p.timer <= 0.14) {
+            g.p.dealt = true; resolvePlayerPunch(g.p.state);
+          }
+          if (g.p.timer <= 0) g.p.state = g.p.holdBlock ? 'block' : 'idle';
+        }
+
+        if (g.b.stun > 0) g.b.stun = Math.max(0, g.b.stun - dt);
+        g.b.glint += dt * 14;
+
+        if (g.b.state === 'idle' || g.b.state === 'guard') {
+          g.b.cd -= dt;
+          if (g.b.cd <= 0) {
+            const r = Math.random(), spd = 1 - (g.round - 1) * 0.1;
+            if (r < 0.38) { g.b.state = 'tele_haymaker'; g.b.timer = 0.72 * spd; g.b.dealt = false; AudioEngine.telegraph(); }
+            else if (r < 0.70) { g.b.state = 'tele_uppercut'; g.b.timer = 0.80 * spd; g.b.dealt = false; AudioEngine.telegraph(); }
+            else if (r < 0.88) { g.b.state = 'tele_jab'; g.b.timer = 0.50 * spd; g.b.dealt = false; }
+            else { g.b.state = 'guard'; g.b.timer = 0.75; g.b.cd = 0.75; }
+          }
+        } else {
+          g.b.timer -= dt;
+          if (g.b.timer <= 0) {
+            if (g.b.state === 'tele_haymaker') { g.b.state = 'swing_haymaker'; g.b.timer = 0.34; AudioEngine.whoosh(); }
+            else if (g.b.state === 'tele_uppercut') { g.b.state = 'swing_uppercut'; g.b.timer = 0.36; AudioEngine.whoosh(); }
+            else if (g.b.state === 'tele_jab') { g.b.state = 'swing_jab'; g.b.timer = 0.28; AudioEngine.whoosh(); }
+            else { g.b.state = 'idle'; g.b.cd = Math.max(0.55, 1.25 - g.round * 0.15 + Math.random() * 0.45); }
+          }
+          if (g.b.state.startsWith('swing_') && !g.b.dealt && g.b.timer <= 0.22) {
+            g.b.dealt = true; resolveBossSwing(g.b.state.replace('swing_', ''));
+          }
+        }
+      }
+
+      function segBar(x, y, w, h, pct, col) {
+        ctx.fillStyle = '#090e1a'; ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+        const segs = 12, sw = (w - 6) / segs, f = Math.ceil((pct / 100) * segs);
+        for (let i = 0; i < segs; i++) {
+          ctx.fillStyle = i < f ? col : '#1e293b';
+          ctx.fillRect(x + 3 + i * sw, y + 3, sw - 2, h - 6);
+        }
+      }
+
+      function draw(t) {
+        const W = canvas.width, H = canvas.height;
+        ctx.imageSmoothingEnabled = false;
+        ctx.save();
+        if (g.shake > 0) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
+
+        // 16-bit Illustrated Lock Wall Boxing Ring Arena
+        const arena = ART_IMG.boxingArena;
+        if (arena && arena.complete && arena.naturalWidth > 0) {
+          ctx.drawImage(arena, 0, 0, W, H);
+        } else {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, H);
+        }
+
+        // Boss
+        drawBoss(t);
+        // Player
+        drawPlayer(t);
+
+        // Comic Impact Starbursts & Sweat/Spark Particles
+        g.bursts.forEach(bu => {
+          const prog = 1 - bu.life / bu.maxLife;
+          const r = 24 + prog * 34;
+          ctx.save();
+          ctx.translate(bu.x, bu.y);
+          ctx.fillStyle = bu.color;
+          ctx.beginPath();
+          for (let i = 0; i < 16; i++) {
+            const ang = (i * Math.PI) / 8;
+            const rad = i % 2 === 0 ? r : r * 0.48;
+            const px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#090e1a'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.fillStyle = '#090e1a'; ctx.font = 'bold 14px Consolas, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(bu.label, 0, 5);
+          ctx.restore();
+        });
+        g.sparks.forEach(sp => {
+          ctx.fillStyle = sp.color;
+          ctx.fillRect(Math.floor(sp.x), Math.floor(sp.y), sp.size, sp.size);
+        });
+        if (g.flashAlpha > 0) {
+          ctx.fillStyle = `rgba(254, 240, 138, ${g.flashAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Top HUD
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'; ctx.fillRect(0, 0, W, 92);
+        ctx.fillStyle = '#334155'; ctx.fillRect(0, 90, W, 2);
+        ctx.font = 'bold 14px Consolas, monospace'; ctx.textAlign = 'left'; ctx.fillStyle = '#f8fafc';
+        ctx.fillText('LOCK OPERATOR', 18, 25); segBar(148, 11, 165, 18, g.b.hp, '#ef4444'); ctx.fillText('HP', 322, 25);
+        ctx.fillText('PLAYER', 18, 52); segBar(148, 38, 165, 18, g.p.hp, '#22c55e'); ctx.fillText('HP', 322, 52);
+        ctx.fillText('STAMINA', 18, 78); segBar(148, 64, 120, 16, g.p.stamina, '#f59e0b');
+
+        const m = Math.floor(g.clock / 60), s = Math.floor(g.clock % 60);
+        ctx.textAlign = 'right'; ctx.font = 'bold 20px Consolas, monospace'; ctx.fillStyle = '#fff';
+        ctx.fillText(`ROUND ${g.round} - ${m}:${String(s).padStart(2, '0')}`, W - 20, 32);
+        ctx.font = 'bold 17px Consolas, monospace'; ctx.fillStyle = '#fcd34d';
+        ctx.fillText(`STARS: ${g.p.stars > 0 ? '★'.repeat(g.p.stars) : 'NONE'}`, W - 20, 60);
+
+        ctx.textAlign = 'center'; ctx.font = 'bold 18px Consolas, monospace';
+        g.popups.forEach(p => {
+          ctx.fillStyle = '#090e1a'; ctx.fillText(p.text, p.x + 2, p.y + 2);
+          ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+        });
+
+        if (g.mode === 'kd_boss' || g.mode === 'kd_player') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)'; ctx.fillRect(250, 160, 340, 94);
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.strokeRect(250, 160, 340, 94);
+          ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 34px Consolas, monospace';
+          ctx.fillText(`COUNT: ${g.kdCount}`, 420, 202);
+          if (g.mode === 'kd_player') {
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Consolas, monospace';
+            ctx.fillText('MASH PUNCH / DODGE TO GET UP!', 420, 226);
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(280, 234, 280, 12);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(280, 234, 2.8 * Math.min(100, g.mash), 12);
+          }
+        }
+
+        if (g.bannerT > 0) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.fillRect(190, 108, 460, 42);
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(190, 108, 460, 42);
+          ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 19px Consolas, monospace';
+          ctx.fillText(g.banner, 420, 136);
+        }
+        ctx.restore();
+      }
+
+      function drawBoss(t) {
+        // Multi-frame Lock Operator Boss sprite selection!
+        let spr = ART_IMG.boxingBoss;
+        if (g.b.state === 'tele_haymaker' || g.b.state === 'tele_uppercut') spr = ART_IMG.bossWindup || spr;
+        else if (g.b.state === 'hit') spr = ART_IMG.bossHit || spr;
+
+        let bx = 420, by = 248 + Math.round(Math.sin(t * 5) * 4);
+        let scaleX = 1, scaleY = 1, rot = 0;
+
+        if (g.b.state === 'down') {
+          by = 320; rot = -1.45;
+        } else if (g.b.state === 'hit') {
+          bx += Math.sin(t * 55) * 10; by -= 8;
+        } else if (g.b.state === 'tele_haymaker') {
+          bx += 14;
+        } else if (g.b.state === 'swing_haymaker') {
+          bx -= 38; by += 18; scaleX = 1.18; scaleY = 1.1; rot = -0.14;
+        } else if (g.b.state === 'tele_uppercut') {
+          by += 22; scaleY = 0.92; scaleX = 1.06;
+        } else if (g.b.state === 'swing_uppercut') {
+          by -= 22; scaleY = 1.16; scaleX = 1.12;
+        } else if (g.b.state === 'swing_jab') {
+          by += 16; scaleX = 1.12; scaleY = 1.06;
+        } else if (g.b.state === 'guard') {
+          scaleX = 0.94; scaleY = 0.96;
+        }
+
+        // Ring shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.beginPath(); ctx.ellipse(bx, 344, 68, 16, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(rot);
+        ctx.scale(scaleX, scaleY);
+        if (spr && spr.complete && spr.naturalWidth > 0) {
+          const aspect = spr.naturalWidth / spr.naturalHeight;
+          const dh = 252;
+          const dw = Math.round(dh * aspect);
+          ctx.drawImage(spr, -dw / 2, -dh / 2 - 14, dw, dh);
+        }
+        ctx.restore();
+
+        // TELEGRAPH: Golden 4-Point Star Glint next to brow before Haymaker!
+        if (g.b.state === 'tele_haymaker') {
+          const s = 22 + Math.sin(g.b.glint) * 8;
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(bx - 56 - s / 2, by - 102, s, 5);
+          ctx.fillRect(bx - 56, by - 102 - s / 2, 5, s);
+          ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 14px Consolas, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('★ HAYMAKER!', bx, by - 134);
+        } else if (g.b.state === 'tele_uppercut') {
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(bx, by + 20, 62 + Math.sin(t * 30) * 6, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#f87171'; ctx.font = 'bold 14px Consolas, monospace'; ctx.textAlign = 'center';
+          ctx.fillText('UPPERCUT WIND-UP!', bx, by - 134);
+        }
+      }
+
+      function drawPlayer(t) {
+        const isPunching = g.p.state === 'jab' || g.p.state === 'hook' || g.p.state === 'star';
+        const spr = (isPunching && ART_IMG.playerPunch) ? ART_IMG.playerPunch : ART_IMG.boxingPlayer;
+        let px = 420, py = 342 + Math.round(Math.sin(t * 6) * 3);
+        let scaleX = g.p.state === 'jab' ? -1 : 1; // Mirror punch pose cleanly for left jab!
+        let scaleY = 1, rot = 0;
+
+        if (g.mode === 'kd_player') { py += 95; rot = 0.5; }
+        else if (g.p.state === 'dodgeL') { px -= 98; py += 14; rot = -0.18; }
+        else if (g.p.state === 'dodgeR') { px += 98; py += 14; rot = 0.18; }
+        else if (g.p.state === 'duck') { py += 48; scaleY = 0.8; }
+        else if (g.p.state === 'block') { py -= 6; scaleX = 0.94; }
+        else if (g.p.state === 'jab') { px -= 16; py -= 34; scaleY = 1.06; }
+        else if (g.p.state === 'hook') { px += 16; py -= 38; scaleY = 1.08; }
+        else if (g.p.state === 'star') {
+          py -= 56; scaleX = 1.15; scaleY = 1.18;
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.48)';
+          ctx.beginPath(); ctx.arc(px, py - 24, 78, 0, Math.PI * 2); ctx.fill();
+        } else if (g.p.state === 'hit') {
+          px += Math.sin(t * 60) * 14; py += 20;
+        }
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(rot);
+        ctx.scale(scaleX, scaleY);
+        if (spr && spr.complete && spr.naturalWidth > 0) {
+          const aspect = spr.naturalWidth / spr.naturalHeight;
+          const dh = 212;
+          const dw = Math.round(dh * aspect);
+          ctx.drawImage(spr, -dw / 2, -dh / 2, dw, dh);
+        }
+        ctx.restore();
+      }
+
+      const KMAP = { ArrowLeft: 'dodgeL', KeyA: 'dodgeL', ArrowRight: 'dodgeR', KeyD: 'dodgeR', ArrowDown: 'duck', KeyS: 'duck', Space: 'block', KeyZ: 'jab', KeyX: 'hook', Enter: 'star' };
+      window.addEventListener('keydown', e => {
+        if (!activePage || (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'))) return;
+        const a = KMAP[e.code];
+        if (a) { e.preventDefault(); if (!e.repeat || a === 'block') act(a, true); }
+      });
+      window.addEventListener('keyup', e => {
+        if (!activePage) return;
+        if (KMAP[e.code] === 'block') act('block', false);
+      });
+
+      document.querySelectorAll('[data-box-action]').forEach(btn => {
+        const a = btn.getAttribute('data-box-action');
+        btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.classList.add('pressed'); act(a, true); });
+        const rel = () => { btn.classList.remove('pressed'); if (a === 'block') act('block', false); };
+        btn.addEventListener('pointerup', rel);
+        btn.addEventListener('pointerleave', rel);
+        btn.addEventListener('pointercancel', rel);
+      });
+
+      btnStart.addEventListener('click', resetMatch);
+
+      function loop(now) {
+        const dt = Math.min(0.1, (now - lastTs) / 1000);
+        lastTs = now;
+        if (activePage) { update(dt); draw(now * 0.001); }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      return { setActive(f) { activePage = !!f; lastTs = performance.now(); } };
+    })();
+
+    /* ==========================================================================
+       PAGE 4: CART SIMULATOR (#cart-sim)
+       Back-and-Forth Lock Wall & V-Block Inspection Runs + 3 Karts + 4-Tire HUD
+       ========================================================================== */
+    const CartSimPage = (function () {
+      const canvas = document.getElementById('cart-canvas');
+      const ctx = canvas.getContext('2d');
+      const tireCanvas = document.getElementById('tire-schematic-canvas');
+      const tCtx = tireCanvas.getContext('2d');
+
+      const overlay = document.getElementById('cart-overlay');
+      const overlayTitle = document.getElementById('cart-overlay-title');
+      const overlayDesc = document.getElementById('cart-overlay-desc');
+      const btnStart = document.getElementById('btn-cart-start');
+
+      const elSpeed = document.getElementById('cart-speed');
+      const elClock = document.getElementById('cart-clock');
+      const elRuns = document.getElementById('cart-runs');
+      const elScore = document.getElementById('cart-score');
+      const elTires = {
+        FL: document.getElementById('tire-fl'), FR: document.getElementById('tire-fr'),
+        RL: document.getElementById('tire-rl'), RR: document.getElementById('tire-rr')
+      };
+
+      // Course spans x = 0 to COURSE_LEN (back-and-forth inspection checkpoints at East & West walls!)
+      const COURSE_LEN = 1860;
+      let activePage = false;
+      let lastTs = performance.now();
+      let selectedKart = 'yellow';
+
+      const input = { left: false, right: false, accel: false, brake: false };
+
+      const g = {
+        mode: 'idle',
+        shiftClock: LOCKMASTER_CONFIG.shiftDurationSeconds,
+        score: 0,
+        runsCompleted: 0,
+        targetEnd: 'east', // alternates 'east' <-> 'west' for back-and-forth inspection runs
+        cameraX: 0,
+        shake: 0,
+        skidCd: 0,
+        cart: { x: 110, y: 190, vx: 0, vy: 0, angle: 0, angVel: 0, invuln: 0, onSnow: false, tires: { FL: true, FR: true, RL: true, RR: true } },
+        segments: [],
+        skids: [],
+        particles: [],
+        popups: []
+      };
+
+      function spawnCartParticles(x, y, count, color, speed = 80, life = 0.45) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const s = (0.3 + Math.random() * 0.7) * speed;
+          g.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, color, life, maxLife: life, size: 3 + Math.random() * 4 });
+        }
+      }
+
+      function buildCourse() {
+        g.segments = [
+          {
+            x: 0, w: 540, type: 'wall', deckTop: 64, deckBot: 316,
+            snow: [{ x: 240, y: 105, w: 135, h: 74 }],
+            hazards: [{ kind: 'bollard', x: 185, y: 80, r: 13 }, { kind: 'bollard', x: 430, y: 300, r: 13 }, { kind: 'debris', x: 380, y: 205, r: 15 }]
+          },
+          {
+            x: 540, w: 420, type: 'vblock', deckTop: 64, deckBot: 316,
+            gapStart: 635, gapEnd: 865, bridgeYStart: 155, bridgeYEnd: 225, bridgeHalfW: 44,
+            snow: [{ x: 550, y: 120, w: 78, h: 72 }],
+            hazards: [
+              { kind: 'bollard', x: 615, y: 82, r: 13 }, { kind: 'bollard', x: 615, y: 298, r: 13 },
+              { kind: 'bollard', x: 885, y: 82, r: 13 }, { kind: 'bollard', x: 885, y: 298, r: 13 }
+            ]
+          },
+          {
+            x: 960, w: 460, type: 'wall', deckTop: 64, deckBot: 316,
+            snow: [{ x: 1040, y: 200, w: 130, h: 72 }, { x: 1240, y: 95, w: 120, h: 70 }],
+            hazards: [{ kind: 'debris', x: 1180, y: 150, r: 16 }, { kind: 'bollard', x: 1360, y: 300, r: 13 }]
+          },
+          {
+            x: 1420, w: 440, type: 'vblock', deckTop: 64, deckBot: 316,
+            gapStart: 1500, gapEnd: 1710, bridgeYStart: 215, bridgeYEnd: 165, bridgeHalfW: 44,
+            snow: [{ x: 1428, y: 180, w: 68, h: 68 }],
+            hazards: [{ kind: 'bollard', x: 1480, y: 82, r: 13 }, { kind: 'bollard', x: 1730, y: 298, r: 13 }]
+          }
+        ];
+      }
+
+      function popup(text, x, y, color = '#fcd34d') { g.popups.push({ text, x, y, color, life: 1.0 }); }
+
+      function updateTireHUD() {
+        const t = g.cart.tires;
+        ['FL', 'FR', 'RL', 'RR'].forEach(k => {
+          elTires[k].textContent = t[k] ? `${k}: OK` : `${k}: BLOWN!`;
+          elTires[k].className = t[k] ? 'tire-ok' : 'tire-blown';
+        });
+        tCtx.clearRect(0, 0, tireCanvas.width, tireCanvas.height);
+        tCtx.strokeStyle = '#64748b'; tCtx.lineWidth = 2;
+        tCtx.strokeRect(14, 10, 26, 48);
+        tCtx.beginPath(); tCtx.moveTo(10, 22); tCtx.lineTo(44, 22); tCtx.moveTo(10, 46); tCtx.lineTo(44, 46); tCtx.stroke();
+        const pos = { FL: [5, 14], FR: [41, 14], RL: [5, 40], RR: [41, 40] };
+        Object.entries(pos).forEach(([k, [x, y]]) => {
+          tCtx.fillStyle = t[k] ? '#22c55e' : '#ef4444';
+          tCtx.fillRect(x, y, 8, 15);
+        });
+      }
+
+      function selectKart(id) {
+        if (!LOCKMASTER_CONFIG.karts[id]) return;
+        selectedKart = id;
+        document.querySelectorAll('.kart-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-kart') === id));
+        if (g.mode === 'playing') popup(`${LOCKMASTER_CONFIG.karts[id].name}!`, g.cart.x, g.cart.y - 26, '#fcd34d');
+      }
+
+      function resetRun() {
+        buildCourse();
+        g.mode = 'playing';
+        g.shiftClock = LOCKMASTER_CONFIG.shiftDurationSeconds;
+        g.score = 0; g.runsCompleted = 0; g.targetEnd = 'east';
+        g.cameraX = 0; g.shake = 0; g.skids = []; g.popups = [];
+        g.cart = { x: 95, y: 190, vx: 0, vy: 0, angle: 0, angVel: 0, invuln: 0.6, onSnow: false, tires: { FL: true, FR: true, RL: true, RR: true } };
+        overlay.classList.add('hidden');
+        updateTireHUD();
+      }
+
+      function finishShift() {
+        g.mode = 'gameover';
+        const blown = Object.values(g.cart.tires).filter(v => !v).length;
+        const cleanBonus = blown === 0 ? 1000 : 0;
+        const total = Math.floor(g.score + cleanBonus);
+        AudioEngine.koFanfare(true);
+        overlayTitle.textContent = 'INSPECTION SHIFT COMPLETE!';
+        overlayDesc.innerHTML =
+          `Completed <strong>${g.runsCompleted}</strong> back-and-forth lock wall runs in <strong>${LOCKMASTER_CONFIG.karts[selectedKart].name}</strong>!<br>` +
+          (cleanBonus > 0 ? `<strong style="color:#4ade80;">CLEAN RUN BONUS (0 FLATS): +1,000!</strong><br>` : `Blown Tires: <strong>${blown}</strong><br>`) +
+          `Final Score: <strong>${total.toLocaleString()}</strong>`;
+        btnStart.textContent = '[ START NEW SHIFT ]';
+        overlay.classList.remove('hidden');
+      }
+
+      function popTire(prefSide = null) {
+        const c = g.cart;
+        if (c.invuln > 0) return;
+        const intact = Object.keys(c.tires).filter(k => c.tires[k]);
+        if (!intact.length) return;
+        let pick = intact[Math.floor(Math.random() * intact.length)];
+        if (prefSide === 'left') { const l = intact.filter(k => k.endsWith('L')); if (l.length) pick = l[0]; }
+        else if (prefSide === 'right') { const r = intact.filter(k => k.endsWith('R')); if (r.length) pick = r[0]; }
+
+        c.tires[pick] = false; c.invuln = 1.15; g.shake = 10;
+        AudioEngine.tirePop();
+        spawnCartParticles(c.x, c.y, 18, '#fb923c', 150, 0.5);
+        spawnCartParticles(c.x, c.y, 14, '#1e293b', 110, 0.65);
+        popup(`${pick} TIRE BLOWN!`, c.x, c.y - 24, '#f87171');
+        updateTireHUD();
+
+        if (Object.values(c.tires).every(v => !v)) {
+          g.mode = 'gameover';
+          AudioEngine.stranded();
+          overlayTitle.textContent = '4 FLATS — STRANDED ON THE WALL (SUBMIT FEMS TICKET)';
+          overlayDesc.innerHTML =
+            `You blew all 4 tires in <strong>${LOCKMASTER_CONFIG.karts[selectedKart].name}</strong>!<br>` +
+            `Runs Completed: <strong>${g.runsCompleted}</strong> · Score: <strong>${Math.floor(g.score).toLocaleString()}</strong>`;
+          btnStart.textContent = '[ NEW CART / TRY AGAIN ]';
+          overlay.classList.remove('hidden');
+        }
+      }
+
+      function update(dt) {
+        if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 30);
+        if (g.skidCd > 0) g.skidCd -= dt;
+        for (let i = g.popups.length - 1; i >= 0; i--) {
+          g.popups[i].y -= 26 * dt; g.popups[i].life -= dt;
+          if (g.popups[i].life <= 0) g.popups.splice(i, 1);
+        }
+        if (g.mode !== 'playing') return;
+
+        g.shiftClock -= dt;
+        if (g.shiftClock <= 0) { g.shiftClock = 0; finishShift(); return; }
+
+        const c = g.cart;
+        const spec = LOCKMASTER_CONFIG.karts[selectedKart];
+        if (c.invuln > 0) c.invuln = Math.max(0, c.invuln - dt);
+
+        const blownL = (!c.tires.FL ? 1 : 0) + (!c.tires.RL ? 1 : 0);
+        const blownR = (!c.tires.FR ? 1 : 0) + (!c.tires.RR ? 1 : 0);
+        const speedFactor = Math.max(0.45, 1 - (blownL + blownR) * 0.14);
+        const pullBias = (blownR - blownL) * 0.65;
+
+        c.onSnow = false;
+        for (const seg of g.segments) {
+          for (const sp of seg.snow) {
+            if (c.x >= sp.x && c.x <= sp.x + sp.w && c.y >= sp.y && c.y <= sp.y + sp.h) { c.onSnow = true; break; }
+          }
+          if (c.onSnow) break;
+        }
+
+        const fx = Math.cos(c.angle), fy = Math.sin(c.angle);
+        const rx = -fy, ry = fx;
+        let fwd = c.vx * fx + c.vy * fy;
+        let lat = c.vx * rx + c.vy * ry;
+
+        if (input.accel) fwd += spec.accel * dt;
+        else if (input.brake) fwd -= spec.brake * dt;
+        else fwd *= Math.pow(0.35, dt);
+
+        fwd = Math.max(-110, Math.min(spec.maxSpeed * speedFactor, fwd));
+
+        const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        const spdRatio = Math.min(1, Math.abs(fwd) / 85);
+        const dir = fwd >= -5 ? 1 : -1;
+        let turn = steer * spec.turnRate * spdRatio * dir + pullBias * spdRatio;
+
+        if (spec.fishtail > 0 && Math.abs(fwd) > 80) {
+          const wob = Math.sin(g.shiftClock * (selectedKart === 'silver' ? 12 : 6)) * spec.fishtail;
+          c.angVel += (steer * spec.fishtail * 1.45 + wob * 0.65) * (c.onSnow ? 2.1 : 1.0) * dt;
+          c.angVel *= Math.pow(selectedKart === 'silver' ? 0.24 : 0.08, dt);
+          c.angle += (turn + c.angVel) * dt;
+        } else {
+          c.angle += turn * dt;
+        }
+
+        const grip = c.onSnow ? spec.snowGrip : spec.dryGrip;
+        lat *= Math.max(0, 1 - grip * dt);
+
+        c.vx = fx * fwd + rx * lat;
+        c.vy = fy * fwd + ry * lat;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+
+        // World east/west ends + Back-and-Forth Inspection Checkpoint!
+        if (c.x < 34) { c.x = 34; c.vx = Math.abs(c.vx) * 0.3; }
+        if (c.x > COURSE_LEN - 34) { c.x = COURSE_LEN - 34; c.vx = -Math.abs(c.vx) * 0.3; }
+
+        if (g.targetEnd === 'east' && c.x >= COURSE_LEN - 95) {
+          g.runsCompleted += 1;
+          g.targetEnd = 'west';
+          const pts = Math.round(500 * spec.scoreMultiplier);
+          g.score += pts;
+          AudioEngine.checkpoint();
+          popup(`EAST CHECKPOINT! +${pts} — HEAD WEST!`, c.x - 90, c.y - 28, '#4ade80');
+        } else if (g.targetEnd === 'west' && c.x <= 95) {
+          g.runsCompleted += 1;
+          g.targetEnd = 'east';
+          const pts = Math.round(500 * spec.scoreMultiplier);
+          g.score += pts;
+          AudioEngine.checkpoint();
+          popup(`WEST CHECKPOINT! +${pts} — HEAD EAST!`, c.x + 90, c.y - 28, '#4ade80');
+        }
+
+        if (Math.abs(lat) > 36 || (c.onSnow && Math.abs(fwd) > 65)) {
+          g.skids.push({ x: c.x - fx * 14, y: c.y - fy * 14 });
+          if (g.skids.length > 130) g.skids.shift();
+          if (c.onSnow) spawnCartParticles(c.x - fx * 16, c.y - fy * 16, 2, '#f0f9ff', 70, 0.35);
+          if (g.skidCd <= 0) { AudioEngine.skid(); g.skidCd = 0.22; }
+        }
+        // Trailing smoke/sparks from blown tires while moving
+        if ((blownL + blownR) > 0 && Math.abs(fwd) > 45 && Math.random() < dt * 18) {
+          spawnCartParticles(c.x - fx * 16, c.y - fy * 16, 1, Math.random() < 0.35 ? '#fb923c' : '#475569', 45, 0.4);
+        }
+        for (let i = g.particles.length - 1; i >= 0; i--) {
+          const p = g.particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+          if (p.life <= 0) g.particles.splice(i, 1);
+        }
+
+        // Camera smoothly centers on cart within course bounds
+        const targetCam = Math.max(0, Math.min(COURSE_LEN - canvas.width, c.x - canvas.width * 0.42));
+        g.cameraX += (targetCam - g.cameraX) * Math.min(1, dt * 8);
+
+        // Collisions
+        const seg = g.segments.find(s => c.x >= s.x && c.x < s.x + s.w);
+        if (seg) {
+          if (c.y < seg.deckTop + 14) { c.y = seg.deckTop + 14; c.vy = Math.abs(c.vy) * 0.4 + 30; popTire('left'); }
+          else if (c.y > seg.deckBot - 14) { c.y = seg.deckBot - 14; c.vy = -Math.abs(c.vy) * 0.4 - 30; popTire('right'); }
+
+          if (seg.type === 'vblock' && c.x >= seg.gapStart && c.x <= seg.gapEnd) {
+            const f = (c.x - seg.gapStart) / (seg.gapEnd - seg.gapStart);
+            const cy = seg.bridgeYStart + (seg.bridgeYEnd - seg.bridgeYStart) * f;
+            if (c.y < cy - seg.bridgeHalfW + 12) { c.y = cy - seg.bridgeHalfW + 12; c.vy = Math.abs(c.vy) * 0.5 + 35; popTire('left'); }
+            else if (c.y > cy + seg.bridgeHalfW - 12) { c.y = cy + seg.bridgeHalfW - 12; c.vy = -Math.abs(c.vy) * 0.5 - 35; popTire('right'); }
+          }
+
+          for (const h of seg.hazards) {
+            const dx = c.x - h.x, dy = c.y - h.y, d = Math.hypot(dx, dy);
+            if (d < h.r + 15) {
+              const nx = dx / (d || 1), ny = dy / (d || 1);
+              c.x = h.x + nx * (h.r + 17); c.y = h.y + ny * (h.r + 17);
+              c.vx *= 0.45; c.vy *= 0.45;
+              popTire(ny < 0 ? 'right' : 'left');
+            }
+          }
+        }
+
+        // HUD
+        elSpeed.textContent = `${Math.round(Math.hypot(c.vx, c.vy) * spec.mphScale)} MPH`;
+        const m = Math.floor(g.shiftClock / 60), s = Math.floor(g.shiftClock % 60);
+        elClock.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        elRuns.textContent = String(g.runsCompleted);
+        elScore.textContent = Math.floor(g.score).toLocaleString();
+      }
+
+      function draw() {
+        const W = canvas.width, H = canvas.height;
+        ctx.imageSmoothingEnabled = false;
+        ctx.save();
+        if (g.shake > 0) ctx.translate((Math.random() - 0.5) * g.shake, (Math.random() - 0.5) * g.shake);
+
+        // Deep Shimmering River Water + Lock Wall Foam
+        const waterGrad = ctx.createLinearGradient(0, 0, 0, H);
+        waterGrad.addColorStop(0, '#163b52');
+        waterGrad.addColorStop(0.5, '#1e4e6b');
+        waterGrad.addColorStop(1, '#123144');
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(0, 0, W, H);
+        const waveShift = performance.now() * 0.015;
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.24)';
+        for (let i = 0; i < 24; i++) {
+          const wx = ((i * 82 - g.cameraX * 0.45 + waveShift) % (W + 120) + W + 120) % (W + 120) - 60;
+          const wy = (i % 3 === 0) ? 18 + (i % 4) * 9 : (i % 3 === 1) ? H - 44 + (i % 3) * 10 : 140 + (i % 5) * 28;
+          ctx.fillRect(Math.floor(wx), wy, 34, 3);
+        }
+
+        ctx.save();
+        ctx.translate(-Math.floor(g.cameraX), 0);
+
+        function drawConcreteSlab(x, y, w, h) {
+          // Drop shadow into river water
+          ctx.fillStyle = 'rgba(7, 16, 26, 0.55)';
+          ctx.fillRect(x, y + h, w, 12);
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.22)';
+          ctx.fillRect(x, y - 4, w, 4);
+
+          const cg = ctx.createLinearGradient(0, y, 0, y + h);
+          cg.addColorStop(0, '#94a3b8');
+          cg.addColorStop(0.15, '#cbd5e1');
+          cg.addColorStop(0.85, '#94a3b8');
+          cg.addColorStop(1, '#64748b');
+          ctx.fillStyle = cg;
+          ctx.fillRect(x, y, w, h);
+
+          // Concrete expansion joint seams
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.28)';
+          for (let sx = x + 64; sx < x + w; sx += 64) {
+            ctx.fillRect(sx, y + 10, 2, h - 20);
+          }
+
+          // Top & bottom beveled safety curbs
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(x, y, w, 12);
+          ctx.fillRect(x, y + h - 12, w, 12);
+          ctx.fillStyle = '#f59e0b';
+          for (let hx = x; hx < x + w - 16; hx += 36) {
+            ctx.fillRect(hx, y + 2, 18, 4);
+            ctx.fillRect(hx, y + h - 6, 18, 4);
+          }
+        }
+
+        for (const seg of g.segments) {
+          if (seg.type === 'wall') {
+            drawConcreteSlab(seg.x, seg.deckTop, seg.w, seg.deckBot - seg.deckTop);
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
+            for (let lx = seg.x + 20; lx < seg.x + seg.w; lx += 56) ctx.fillRect(lx, 187, 28, 5);
+          } else {
+            const lw = seg.gapStart - seg.x, rw = seg.x + seg.w - seg.gapEnd;
+            drawConcreteSlab(seg.x, seg.deckTop, lw, seg.deckBot - seg.deckTop);
+            drawConcreteSlab(seg.gapEnd, seg.deckTop, rw, seg.deckBot - seg.deckTop);
+
+            // V-Block Miter Gate Bridge over river water
+            ctx.fillStyle = 'rgba(7, 16, 26, 0.5)';
+            ctx.beginPath();
+            ctx.moveTo(seg.gapStart - 5, seg.bridgeYStart - seg.bridgeHalfW + 10);
+            ctx.lineTo(seg.gapEnd + 5, seg.bridgeYEnd - seg.bridgeHalfW + 10);
+            ctx.lineTo(seg.gapEnd + 5, seg.bridgeYEnd + seg.bridgeHalfW + 10);
+            ctx.lineTo(seg.gapStart - 5, seg.bridgeYStart + seg.bridgeHalfW + 10);
+            ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.moveTo(seg.gapStart - 5, seg.bridgeYStart - seg.bridgeHalfW);
+            ctx.lineTo(seg.gapEnd + 5, seg.bridgeYEnd - seg.bridgeHalfW);
+            ctx.lineTo(seg.gapEnd + 5, seg.bridgeYEnd + seg.bridgeHalfW);
+            ctx.lineTo(seg.gapStart - 5, seg.bridgeYStart + seg.bridgeHalfW);
+            ctx.closePath(); ctx.fill();
+
+            // Diamond-plate steel slats & rivets
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+            for (let bx = seg.gapStart + 12; bx < seg.gapEnd; bx += 20) {
+              const f = (bx - seg.gapStart) / (seg.gapEnd - seg.gapStart);
+              const cy = seg.bridgeYStart + (seg.bridgeYEnd - seg.bridgeYStart) * f;
+              ctx.beginPath(); ctx.moveTo(bx, cy - seg.bridgeHalfW + 4); ctx.lineTo(bx, cy + seg.bridgeHalfW - 4); ctx.stroke();
+            }
+
+            // Sharp Steel Guardrails (black + yellow hazard trim)
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 9;
+            ctx.beginPath();
+            ctx.moveTo(seg.gapStart - 4, seg.bridgeYStart - seg.bridgeHalfW); ctx.lineTo(seg.gapEnd + 4, seg.bridgeYEnd - seg.bridgeHalfW);
+            ctx.moveTo(seg.gapStart - 4, seg.bridgeYStart + seg.bridgeHalfW); ctx.lineTo(seg.gapEnd + 4, seg.bridgeYEnd + seg.bridgeHalfW);
+            ctx.stroke();
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a'; ctx.fillRect((seg.gapStart + seg.gapEnd) / 2 - 74, seg.bridgeYStart - seg.bridgeHalfW - 26, 148, 18);
+            ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
+            ctx.fillText('V-BLOCK MITER GATE', (seg.gapStart + seg.gapEnd) / 2, seg.bridgeYStart - seg.bridgeHalfW - 13);
+          }
+
+          // Multi-layered Rounded Snow & Ice Drift Patches
+          for (const sp of seg.snow) {
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.72)';
+            ctx.beginPath();
+            ctx.roundRect(sp.x, sp.y, sp.w, sp.h, 16);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(240, 249, 255, 0.92)';
+            ctx.beginPath();
+            ctx.roundRect(sp.x + 6, sp.y + 5, sp.w - 14, sp.h - 14, 12);
+            ctx.fill();
+            ctx.fillStyle = '#0284c7'; ctx.font = 'bold 10px Consolas, monospace'; ctx.textAlign = 'center';
+            ctx.fillText('SNOW / ICE (DRIFT!)', sp.x + sp.w / 2, sp.y + sp.h / 2 + 4);
+          }
+
+          // Shaded Mooring Bollards & Sharp Metal Debris
+          for (const h of seg.hazards) {
+            if (h.kind === 'bollard') {
+              ctx.fillStyle = 'rgba(0,0,0,0.38)';
+              ctx.beginPath(); ctx.arc(h.x + 3, h.y + 4, h.r + 1, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r - 3, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(h.x - 3, h.y - 3, 3, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(h.x - 13, h.y - 6, 30, 18);
+              ctx.fillStyle = '#78350f'; ctx.fillRect(h.x - 15, h.y - 9, 28, 16);
+              ctx.fillStyle = '#94a3b8'; ctx.fillRect(h.x - 11, h.y - 5, 22, 5);
+              ctx.fillStyle = '#f8fafc'; ctx.fillRect(h.x - 8, h.y + 2, 14, 3);
+            }
+          }
+        }
+
+        // West & East Inspection Checkpoint Zones
+        [
+          { x: 24, active: g.targetEnd === 'west', label: 'WEST WALL' },
+          { x: COURSE_LEN - 94, active: g.targetEnd === 'east', label: 'EAST WALL' }
+        ].forEach(z => {
+          ctx.fillStyle = z.active ? 'rgba(34, 197, 94, 0.35)' : 'rgba(100, 116, 139, 0.2)';
+          ctx.fillRect(z.x, 76, 70, 228);
+          ctx.strokeStyle = z.active ? '#4ade80' : '#64748b'; ctx.lineWidth = 3;
+          ctx.strokeRect(z.x, 76, 70, 228);
+          ctx.fillStyle = z.active ? '#4ade80' : '#cbd5e1';
+          ctx.font = 'bold 11px Consolas, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(z.label, z.x + 35, 194);
+        });
+
+        // Skids & Arcade Particles (snow spray, tire blowout smoke & sparks)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+        for (const s of g.skids) ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+        for (const p of g.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        // Detailed 16-bit Illustrated Top-Down Utility Cart Sprite!
+        const c = g.cart;
+        const kartSpr = selectedKart === 'red' ? ART_IMG.kartRed : selectedKart === 'silver' ? ART_IMG.kartSilver : ART_IMG.kartYellow;
+        ctx.save();
+        ctx.translate(c.x, c.y); ctx.rotate(c.angle);
+        if (c.invuln > 0 && Math.floor(c.invuln * 16) % 2 === 0) ctx.globalAlpha = 0.65;
+
+        // Soft headlight beam cones
+        const beam = ctx.createLinearGradient(26, 0, 88, 0);
+        beam.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
+        beam.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.moveTo(26, -11); ctx.lineTo(88, -28); ctx.lineTo(88, 28); ctx.lineTo(26, 11); ctx.closePath(); ctx.fill();
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        ctx.beginPath(); ctx.roundRect(-28, -15, 58, 34, 6); ctx.fill();
+
+        if (kartSpr && kartSpr.complete && kartSpr.naturalWidth > 0) {
+          ctx.drawImage(kartSpr, -31, -18, 62, 36);
+        }
+
+        // Red flashing blown-tire rim markers & sparks on flat wheels
+        [['FL', 14, -17], ['FR', 14, 11], ['RL', -18, -17], ['RR', -18, 11]].forEach(([k, wx, wy]) => {
+          if (!c.tires[k]) {
+            ctx.fillStyle = Math.sin(performance.now() * 0.025) > 0 ? '#ef4444' : '#fca5a5';
+            ctx.fillRect(wx - 4, wy, 10, 6);
+          }
+        });
+        ctx.restore();
+
+        // Popups
+        ctx.textAlign = 'center'; ctx.font = 'bold 14px Consolas, monospace';
+        for (const p of g.popups) {
+          ctx.fillStyle = '#090e1a'; ctx.fillText(p.text, p.x + 1, p.y + 1);
+          ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y);
+        }
+        ctx.restore();
+
+        // Direction indicator banner at top of canvas
+        if (g.mode === 'playing') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.84)'; ctx.fillRect(W / 2 - 155, 8, 310, 26);
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - 155, 8, 310, 26);
+          ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 13px Consolas, monospace'; ctx.textAlign = 'center';
+          ctx.fillText(g.targetEnd === 'east' ? 'TARGET: DRIVE EAST TO CHECKPOINT →' : '← TARGET: DRIVE WEST TO CHECKPOINT', W / 2, 26);
+        }
+        ctx.restore();
+      }
+
+      window.addEventListener('keydown', e => {
+        if (!activePage || (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'))) return;
+        if (e.key === '1') { selectKart('yellow'); return; }
+        if (e.key === '2') { selectKart('red'); return; }
+        if (e.key === '3') { selectKart('silver'); return; }
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') { input.left = true; e.preventDefault(); }
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') { input.right = true; e.preventDefault(); }
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') { input.accel = true; e.preventDefault(); }
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') { input.brake = true; e.preventDefault(); }
+      });
+      window.addEventListener('keyup', e => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') input.accel = false;
+        if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = false;
+      });
+
+      document.querySelectorAll('[data-cart-input]').forEach(btn => {
+        const k = btn.getAttribute('data-cart-input');
+        const down = e => { e.preventDefault(); input[k] = true; btn.classList.add('pressed'); };
+        const up = e => { e.preventDefault(); input[k] = false; btn.classList.remove('pressed'); };
+        btn.addEventListener('pointerdown', down);
+        btn.addEventListener('pointerup', up);
+        btn.addEventListener('pointerleave', up);
+        btn.addEventListener('pointercancel', up);
+      });
+
+      document.querySelectorAll('.kart-btn').forEach(b => b.addEventListener('click', () => selectKart(b.getAttribute('data-kart'))));
+      btnStart.addEventListener('click', resetRun);
+
+      buildCourse();
+      updateTireHUD();
+
+      function loop(now) {
+        const dt = Math.min(0.08, (now - lastTs) / 1000);
+        lastTs = now;
+        if (activePage) { update(dt); draw(); }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      return {
+        setActive(f) {
+          activePage = !!f; lastTs = performance.now();
+          if (!activePage) input.left = input.right = input.accel = input.brake = false;
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       PAGE 5: MEETING — LOCK MASTER SIMULATOR (#meeting)
+       First-Person Desk POV Speakerphone + Charlie Brown Teacher Voice Synth
+       ========================================================================== */
+    const MeetingPage = (function () {
+      const canvas = document.getElementById('meeting-canvas');
+      const ctx = canvas.getContext('2d');
+      const btnToggle = document.getElementById('btn-meeting-toggle');
+      const btnNod = document.getElementById('btn-meeting-nod');
+      const btnStatic = document.getElementById('btn-meeting-static');
+      const elStreak = document.getElementById('meeting-streak');
+      const elBest = document.getElementById('meeting-best');
+      const elClock = document.getElementById('meeting-clock');
+      const elEngaged = document.getElementById('meeting-engaged');
+      const emailToast = document.getElementById('email-toast');
+      const emailFrom = document.getElementById('email-from');
+      const emailSubj = document.getElementById('email-subj');
+      const btnEmailX = document.getElementById('btn-email-x');
+      const btnEmailCheck = document.getElementById('btn-email-check');
+
+      const EMAILS = [
+        { from: 'PETE (DAY SHIFT)', subj: 'Quick 5-min sync? (Dial-in attached)' },
+        { from: 'CAROL (OPERATIONS)', subj: 'RE: RE: Mandatory Safety Alignment' },
+        { from: 'DAVE (OTHER WALL)', subj: 'FEMS Ticket #4092 — Need quick call' },
+        { from: 'DISTRICT OFFICE', subj: 'URGENT: Morale Committee Follow-Up' },
+        { from: 'REGIONAL DISPATCH', subj: 'Drip Pan Audit — Hop on speakerphone?' },
+        { from: 'ADMIN SCHEDULER', subj: 'Meeting Invite: Pre-Meeting Sync' },
+        { from: 'SAFETY LEAD', subj: 'FW: FW: Silver Kart Incident Review' }
+      ];
+
+      const WAHS = [
+        'Wah-wah-wah... waaah-wah.',
+        'Mwah-wah-wah-waaah?',
+        'Wah-wah... wah-wah-wah-waaah.',
+        'Bwah-wah-wah, wah-waaah-wah!',
+        'Wah-waaah... mwah-wah-wah?',
+        'Wah-wah-wah-wah-wah-waaah.'
+      ];
+      const NODS = [
+        'Copy that.',
+        'Sounds good.',
+        'Yeah, email me that.',
+        'Uh-huh, got it.',
+        '10-4, still here.'
+      ];
+
+      let activePage = false;
+      let inCall = false;
+      let camPan = 0; // 0 = Computer Monitor, 1 = Corded Landline Desk Phone
+      let callTime = 0;
+      let engaged = 100;
+      let nextBurstIn = 0.4;
+      let speakingPulse = 0;
+      let staticTimer = 0;
+      let caption = 'Check your inbox on the PC — or click Green ✔ to join the landline meeting...';
+      let userReply = '';
+      let userReplyTimer = 0;
+      let rings = [];
+      let lastTs = performance.now();
+      let avoidedStreak = 0;
+      let bestStreak = 0;
+      let emailOpen = false;
+      let nextEmailIn = 1.6;
+
+      function updateStreakUI() {
+        elStreak.textContent = String(avoidedStreak);
+        elBest.textContent = String(bestStreak);
+      }
+
+      function spawnEmail() {
+        if (inCall) return;
+        const pick = EMAILS[Math.floor(Math.random() * EMAILS.length)];
+        emailFrom.textContent = `FROM: ${pick.from}`;
+        emailSubj.textContent = pick.subj;
+        // Randomly swap Red X and Green Check positions so muscle memory tricks you!
+        const actionsRow = emailToast.querySelector('.email-actions');
+        if (actionsRow) {
+          actionsRow.style.flexDirection = Math.random() < 0.5 ? 'row' : 'row-reverse';
+        }
+        emailToast.classList.remove('hidden');
+        emailOpen = true;
+        AudioEngine.emailDing();
+      }
+
+      function dismissEmail() {
+        emailToast.classList.add('hidden');
+        emailOpen = false;
+        nextEmailIn = 2.2 + Math.random() * 1.8;
+      }
+
+      btnEmailX.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avoidedStreak += 1;
+        if (avoidedStreak > bestStreak) bestStreak = avoidedStreak;
+        updateStreakUI();
+        AudioEngine.emailDismiss();
+        dismissEmail();
+      });
+
+      btnEmailCheck.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Accidentally accepted a meeting! Streak resets to 0!
+        avoidedStreak = 0;
+        updateStreakUI();
+        dismissEmail();
+        // Accepting an email turns the view to the corded landline phone & starts the meeting!
+        if (!inCall) {
+          toggleCall();
+          nextBurstIn = 0.45;
+        }
+      });
+
+      function playPeanutsSentence() {
+        const count = Math.floor(Math.random() * 5) + 3; // 3 to 7 syllables
+        const isQ = Math.random() < 0.35;
+        let offset = 0;
+        const baseRegister = 122 + Math.random() * 48; // Deeper baritone muted-trombone register
+
+        for (let i = 0; i < count; i++) {
+          const isLast = i === count - 1;
+          const dur = isLast ? (0.34 + Math.random() * 0.22) : (0.14 + Math.random() * 0.12);
+          const pitch = baseRegister + (Math.random() * 44 - 22);
+          AudioEngine.peanutsSyllable(pitch, dur, isLast && isQ, offset);
+          offset += dur + 0.045 + Math.random() * 0.04;
+        }
+
+        speakingPulse = offset;
+        caption = WAHS[Math.floor(Math.random() * WAHS.length)];
+        nextBurstIn = offset + 0.55 + Math.random() * 1.1;
+      }
+
+      function toggleCall() {
+        inCall = !inCall;
+        btnToggle.textContent = inCall ? '[ HANG UP / BACK TO PC ]' : '[ LOOK AT LANDLINE ]';
+        btnToggle.classList.toggle('btn-gold', !inCall);
+        btnToggle.classList.toggle('btn-steel', inCall);
+        if (inCall) {
+          dismissEmail();
+          AudioEngine.radioSquelch(false);
+          nextBurstIn = 0.45;
+          caption = 'SPEAKERPHONE ON — District Sync (14 on line)...';
+        } else {
+          AudioEngine.radioSquelch(true);
+          speakingPulse = 0;
+          caption = 'Hung up landline. Back at the computer monitor.';
+          nextEmailIn = 1.8;
+        }
+      }
+
+      btnToggle.addEventListener('click', toggleCall);
+      canvas.addEventListener('click', () => {
+        if (inCall) toggleCall();
+      });
+
+      btnNod.addEventListener('click', () => {
+        if (!inCall) toggleCall();
+        const line = NODS[Math.floor(Math.random() * NODS.length)];
+        userReply = `"${line}"`;
+        userReplyTimer = 2.2;
+        engaged = Math.min(100, engaged + 18);
+        AudioEngine.speakLockmaster(line, null, null);
+      });
+
+      btnStatic.addEventListener('click', () => {
+        if (!inCall) return;
+        staticTimer = 1.8;
+        nextBurstIn = 2.1;
+        speakingPulse = 0;
+        caption = '*CRACKLE* "...line is breaking up..." *STATIC*';
+        AudioEngine.staticGlitch();
+      });
+
+      function update(dt) {
+        if (userReplyTimer > 0) userReplyTimer = Math.max(0, userReplyTimer - dt);
+        if (staticTimer > 0) staticTimer = Math.max(0, staticTimer - dt);
+
+        // Smooth camera pan between Computer Monitor (0) and Corded Landline Desk Phone (1)
+        const targetPan = inCall ? 1 : 0;
+        camPan += (targetPan - camPan) * Math.min(1, dt * 6.5);
+
+        // Spawn incoming emails on the computer screen when not already in a landline call
+        if (!inCall && !emailOpen) {
+          nextEmailIn -= dt;
+          if (nextEmailIn <= 0) {
+            spawnEmail();
+          }
+        }
+
+        if (inCall) {
+          callTime += dt;
+          engaged = Math.max(12, engaged - dt * 1.8);
+
+          if (speakingPulse > 0) {
+            speakingPulse = Math.max(0, speakingPulse - dt);
+            if (Math.random() < dt * 7) {
+              rings.push({ r: 20, alpha: 0.9 });
+            }
+          }
+
+          if (staticTimer <= 0) {
+            nextBurstIn -= dt;
+            if (nextBurstIn <= 0) {
+              playPeanutsSentence();
+            }
+          }
+        }
+
+        for (let i = rings.length - 1; i >= 0; i--) {
+          rings[i].r += 115 * dt;
+          rings[i].alpha -= 1.05 * dt;
+          if (rings[i].alpha <= 0) rings.splice(i, 1);
+        }
+
+        const m = Math.floor(callTime / 60), s = Math.floor(callTime % 60);
+        elClock.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        elEngaged.textContent = `${Math.round(engaged)}%`;
+      }
+
+      function draw(t) {
+        const W = canvas.width, H = canvas.height;
+        ctx.imageSmoothingEnabled = false;
+
+        // Horizontal camera pan from PC Monitor (left, x=0) to Corded Landline Phone (right, x=W)
+        const panX = Math.round(camPan * W);
+
+        ctx.save();
+        ctx.translate(-panX, 0);
+
+        // --- VIEW 1: COMPUTER MONITOR ON DESK (x = 0 .. W) ---
+        const pcImg = ART_IMG.meetingPC;
+        if (pcImg && pcImg.complete && pcImg.naturalWidth > 0) {
+          ctx.drawImage(pcImg, 0, 0, W, H);
+        } else {
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, H);
+        }
+
+        // Crisp Retro Lock-Mail Inbox Header inside CRT Monitor Screen
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+        ctx.fillRect(245, 76, 350, 28);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('LOCK-MAIL — INBOX', 256, 94);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#4ade80';
+        ctx.fillText(`STREAK: ${avoidedStreak} (BEST ${bestStreak})`, 584, 94);
+
+        if (!emailOpen && !inCall) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.fillRect(268, 178, 304, 52);
+          ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+          ctx.strokeRect(268, 178, 304, 52);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'bold 12px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('WAITING FOR NEXT EMAIL...', 420, 200);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 10px Consolas, monospace';
+          ctx.fillText('(Red ✖ = Ignore · Green ✔ = Landline Meeting)', 420, 218);
+        }
+
+        // Subtle CRT Scanlines over the Computer Monitor Screen
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+        for (let sy = 76; sy < 292; sy += 4) {
+          ctx.fillRect(245, sy, 350, 1);
+        }
+
+        // --- VIEW 2: CORDED LANDLINE PHONE ON SIDE OF DESK (x = W .. 2*W) ---
+        ctx.save();
+        ctx.translate(W, 0);
+        const phoneImg = ART_IMG.meetingLandline;
+        if (phoneImg && phoneImg.complete && phoneImg.naturalWidth > 0) {
+          ctx.drawImage(phoneImg, 0, 0, W, H);
+        } else {
+          ctx.fillStyle = '#291e16'; ctx.fillRect(0, 0, W, H);
+        }
+
+        // Blinking Red Speakerphone LED + Radiating Amber Soundwaves from Landline Speaker Grille
+        if (inCall) {
+          for (const r of rings) {
+            ctx.strokeStyle = `rgba(251, 191, 36, ${r.alpha})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(435, 235, r.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Pulsing red speakerphone LED indicator
+          const ledOn = Math.sin(t * 10) > -0.2;
+          ctx.fillStyle = ledOn ? '#ef4444' : '#7f1d1d';
+          ctx.beginPath(); ctx.arc(492, 186, 6, 0, Math.PI * 2); ctx.fill();
+          if (ledOn) {
+            const lg = ctx.createRadialGradient(492, 186, 2, 492, 186, 20);
+            lg.addColorStop(0, 'rgba(239, 68, 68, 0.75)');
+            lg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            ctx.fillStyle = lg;
+            ctx.beginPath(); ctx.arc(492, 186, 20, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Top-of-screen Landline Speakerphone Banner & Live Captions
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(170, 14, 500, 62);
+        ctx.strokeStyle = speakingPulse > 0 ? '#f59e0b' : '#475569';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(170, 14, 500, 62);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#4ade80';
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.fillText('● CORDED LANDLINE SPEAKERPHONE — DISTRICT MORALE SYNC', 420, 35);
+        ctx.fillStyle = speakingPulse > 0 ? '#fde68a' : '#cbd5e1';
+        ctx.font = 'bold 14px Consolas, monospace';
+        ctx.fillText(staticTimer > 0 ? '*STATIC* ...breaking up... *CRACKLE*' : caption, 420, 60);
+
+        if (staticTimer > 0) {
+          ctx.fillStyle = 'rgba(226, 232, 240, 0.16)';
+          for (let i = 0; i < 120; i++) {
+            ctx.fillRect(Math.random() * W, Math.random() * H, 14, 3);
+          }
+        }
+
+        if (userReplyTimer > 0) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(270, 344, 300, 38);
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.strokeRect(270, 344, 300, 38);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 14px Consolas, monospace';
+          ctx.fillText(`YOU: ${userReply}`, 420, 368);
+        }
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.1, (now - lastTs) / 1000);
+        lastTs = now;
+        if (activePage) {
+          update(dt);
+          draw(now * 0.001);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      return {
+        setActive(f) {
+          activePage = !!f;
+          lastTs = performance.now();
+          if (!activePage && inCall) {
+            inCall = false;
+            camPan = 0;
+            speakingPulse = 0;
+            btnToggle.textContent = '[ LOOK AT LANDLINE ]';
+            btnToggle.classList.add('btn-gold');
+            btnToggle.classList.remove('btn-steel');
+          }
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       MULTI-PAGE HASH ROUTER & MOBILE AUDIO UNLOCK
+       ========================================================================== */
+    (function () {
+      const PAGES = ['lockmaster', 'drip-pan', 'boxing', 'cart-sim', 'meeting'];
+      const tabs = document.querySelectorAll('.nav-tab');
+      const panels = document.querySelectorAll('.page-panel');
+      const muteBtn = document.getElementById('mute-btn');
+
+      function currentHashPage() {
+        const h = (window.location.hash || '').replace(/^#/, '').trim();
+        return PAGES.includes(h) ? h : 'lockmaster';
+      }
+
+      function go(page) {
+        if (!PAGES.includes(page)) page = 'lockmaster';
+        tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-page') === page));
+        panels.forEach(p => p.classList.toggle('active', p.getAttribute('data-page') === page));
+        LockmasterPage.setActive(page === 'lockmaster');
+        DripPanPage.setActive(page === 'drip-pan');
+        BoxingPage.setActive(page === 'boxing');
+        CartSimPage.setActive(page === 'cart-sim');
+        MeetingPage.setActive(page === 'meeting');
+      }
+
+      window.addEventListener('hashchange', () => go(currentHashPage()));
+
+      const unlockOnce = () => {
+        AudioEngine.unlock();
+        window.removeEventListener('pointerdown', unlockOnce);
+        window.removeEventListener('keydown', unlockOnce);
+      };
+      window.addEventListener('pointerdown', unlockOnce);
+      window.addEventListener('keydown', unlockOnce);
+
+      muteBtn.addEventListener('click', () => {
+        const next = !AudioEngine.isMuted();
+        AudioEngine.setMuted(next);
+        muteBtn.textContent = next ? '🔇' : '🔊';
+      });
+
+      if (!window.location.hash) history.replaceState(null, '', '#lockmaster');
+      go(currentHashPage());
+
+      /* ==================== PWA SERVICE WORKER & INSTALL PROMPT ==================== */
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+
+      const installModal = document.getElementById('install-modal');
+      const installDesc = document.getElementById('install-desc');
+      const btnInstallNow = document.getElementById('btn-install-now');
+      const btnInstallLater = document.getElementById('btn-install-later');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      let deferredPrompt = null;
+
+      function showInstallPrompt() {
+        if (isStandalone || sessionStorage.getItem('lm_install_dismissed') === '1') return;
+        installModal.classList.remove('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        btnInstallNow.textContent = '[ INSTALL APP ]';
+        showInstallPrompt();
+      });
+
+      // On iPhone/iPad (or desktop browsers that don't fire beforeinstallprompt), still offer the shortcut prompt once per session
+      if (!isStandalone && sessionStorage.getItem('lm_install_dismissed') !== '1') {
+        setTimeout(() => {
+          if (!deferredPrompt && installModal.classList.contains('hidden')) {
+            if (isIOS) {
+              installDesc.innerHTML =
+                'Want a <strong>JI LOCKMASTER</strong> shortcut on your iPhone?<br><br>' +
+                '1. Tap the <strong>Share</strong> button (<code>⎙</code>) in Safari<br>' +
+                '2. Scroll down &amp; tap <strong>Add to Home Screen</strong>';
+              btnInstallNow.textContent = '[ GOT IT! ]';
+            }
+            showInstallPrompt();
+          }
+        }, 1200);
+      }
+
+      btnInstallNow.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch (_) {}
+          deferredPrompt = null;
+        } else if (!isIOS) {
+          installDesc.innerHTML =
+            'To create an app shortcut: open your browser menu (<code>⋮</code>) and tap <strong>Install App</strong> or <strong>Add to Home Screen</strong>.';
+          btnInstallNow.textContent = '[ CLOSE ]';
+          btnInstallNow.onclick = () => {
+            sessionStorage.setItem('lm_install_dismissed', '1');
+            installModal.classList.add('hidden');
+          };
+          return;
+        }
+        sessionStorage.setItem('lm_install_dismissed', '1');
+        installModal.classList.add('hidden');
+      });
+
+      btnInstallLater.addEventListener('click', () => {
+        sessionStorage.setItem('lm_install_dismissed', '1');
+        installModal.classList.add('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>

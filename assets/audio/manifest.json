@@ -1,0 +1,22 @@
+{
+  "Ask Pete.": "assets/audio/p01.mp3",
+  "Tell Dave.": "assets/audio/p02.mp3",
+  "Tell Carol.": "assets/audio/p03.mp3",
+  "Email me, I'll forget.": "assets/audio/p04.mp3",
+  "Did you ask literally anyone else first?": "assets/audio/p05.mp3",
+  "That sounds like a day-shift problem.": "assets/audio/p06.mp3",
+  "Go check with the guy on the other wall.": "assets/audio/p07.mp3",
+  "Put it on a sticky note and lose it.": "assets/audio/p08.mp3",
+  "I'm on break\u2014go find Pete.": "assets/audio/p09.mp3",
+  "Not my lock, not my problem.": "assets/audio/p10.mp3",
+  "Talk to Dave, I didn't see nothing.": "assets/audio/p11.mp3",
+  "Have Carol handle that, I'm busy.": "assets/audio/p12.mp3",
+  "Write it in the logbook so nobody reads it.": "assets/audio/p13.mp3",
+  "Ask me again next shift.": "assets/audio/p14.mp3",
+  "I gotta take this.": "assets/audio/walkaway.mp3",
+  "Copy that.": "assets/audio/nod01.mp3",
+  "Sounds good.": "assets/audio/nod02.mp3",
+  "Yeah, email me that.": "assets/audio/nod03.mp3",
+  "Uh-huh, got it.": "assets/audio/nod04.mp3",
+  "10-4, still here.": "assets/audio/nod05.mp3"
+}
